@@ -10,6 +10,7 @@ from database import Base
 from models.enums import SurveyStatus, enum_values
 
 if TYPE_CHECKING:
+    from models.analysis_report import AnalysisReport
     from models.response import Response
     from models.user import User
 
@@ -46,6 +47,11 @@ class Survey(Base):
 
     creator: Mapped[User] = relationship(back_populates="surveys")
     responses: Mapped[list[Response]] = relationship(
+        back_populates="survey",
+        cascade="all, delete-orphan",
+        passive_deletes=True,
+    )
+    analysis_reports: Mapped[list[AnalysisReport]] = relationship(
         back_populates="survey",
         cascade="all, delete-orphan",
         passive_deletes=True,

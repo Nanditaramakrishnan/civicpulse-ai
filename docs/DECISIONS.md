@@ -161,3 +161,29 @@ Structured outputs guarantee enum values but do not support length or count cons
 
 **Analysis is capped at 300 responses per survey (known limitation).**
 One label per response means the report grows with the survey, and the cap keeps output size, cost and latency predictable. Larger surveys would need batching, which is future work. Rejected unlimited analysis.
+
+## Step 9 — Stored analysis runs
+
+**Every analysis run is stored, including failures.**
+The evaluation needs the schema-validity rate, which can't be measured if failed runs disappear, and failures are useful for debugging. A check constraint guarantees that a successful run has a report and no error, and a failed run has an error and no report. Rejected storing only successful reports.
+
+**Each run records its provenance: model, prompt version, schema version, and the ids of the responses analysed.**
+Any report can be traced back to exactly what produced it, and runs from different prompt or schema versions can be compared. Response ids are snapshotted because responses can change while a survey is open. Rejected storing only the final report.
+
+**A SHA-256 fingerprint of the exact model input (`input_hash`).**
+Runs with the same fingerprint saw identical input, so any difference between them measures the model's own consistency, which Phase E relies on. Rejected comparing runs by survey id, which mixes in changed responses.
+
+**A `purpose` column separates evaluation runs from the reports officials see.**
+Repeated evaluation runs must never show up as a survey's "latest report". Rejected a separate table, which would duplicate the schema.
+
+**The raw model output is kept alongside the validated report.**
+When validation fails, the raw text shows what the model actually returned. Rejected discarding it after parsing.
+
+**Reports are deleted with their survey; deleting the requester keeps the report.**
+A report means nothing without its survey, but it remains a record of the consultation even if the official who requested it leaves. Rejected blocking user deletion because of reports they requested.
+
+**JSON columns store Python `None` as SQL `NULL` (`none_as_null=True`).**
+By default SQLAlchemy writes the JSON value `null`, which a database `IS NOT NULL` check treats as present. A test caught this. Rejected the default behaviour.
+
+**Token counts and latency are stored per run.**
+They give the cost and speed of each analysis, and the evaluation can report both. Rejected tracking cost only in the Anthropic console.
