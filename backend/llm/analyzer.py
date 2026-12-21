@@ -1,7 +1,8 @@
 """Run one survey analysis: build the prompt, call the provider, validate, retry once.
 
 Storage is the caller's job; every attempt (successful or not) is returned so it
-can be recorded for the evaluation's schema-validity rate.
+can be recorded for the evaluation. Each failure is classified (AnalysisErrorType)
+so busy-server and configuration problems are never counted as model failures.
 """
 
 import hashlib
@@ -12,8 +13,10 @@ from dataclasses import dataclass, field
 
 from llm.base import LLMOutput, LLMProvider, LLMProviderError
 from llm.prompt import PROMPT_VERSION, SYSTEM_PROMPT, ResponseInput, SurveyInput, build_user_prompt
+from llm.retry import LLMTransientError, TransientRetry
 from llm.schema import structured_output_schema
 from llm.validation import ReportValidationError, validate_report
+from models.enums import AnalysisErrorType
 from schemas.report import MAX_RESPONSES_PER_ANALYSIS, SCHEMA_VERSION, DecisionReport
 
 DEFAULT_MAX_ATTEMPTS = 2  # first try + one retry when the output fails validation
@@ -31,6 +34,9 @@ class AnalysisAttempt:
     output: LLMOutput | None = None
     report: DecisionReport | None = None
     error: str | None = None
+    error_type: AnalysisErrorType | None = None
+    # Busy-server errors retried during this attempt; recorded, never counted as model failures.
+    transient_retries: list[TransientRetry] = field(default_factory=list)
 
     @property
     def succeeded(self) -> bool:
@@ -87,24 +93,47 @@ def run_analysis(
         started = time.perf_counter()
         try:
             output = provider.generate(system=SYSTEM_PROMPT, user=user, json_schema=REPORT_JSON_SCHEMA)
-        except LLMProviderError as exc:
-            # Not retried here: SDKs already retry transient errors, and repeating
-            # auth or quota failures only wastes time (or money).
+        except LLMTransientError as exc:
+            # Busy through every backoff retry (already logged in exc.retries).
             result.attempts.append(
-                AnalysisAttempt(model=provider.model, latency_ms=_ms_since(started), error=str(exc))
+                AnalysisAttempt(
+                    model=provider.model,
+                    latency_ms=_ms_since(started),
+                    error=str(exc),
+                    error_type=AnalysisErrorType.TRANSIENT,
+                    transient_retries=exc.retries,
+                )
+            )
+            break
+        except LLMProviderError as exc:
+            # Auth, quota, bad request...: repeating would only waste time or money.
+            result.attempts.append(
+                AnalysisAttempt(
+                    model=provider.model,
+                    latency_ms=_ms_since(started),
+                    error=str(exc),
+                    error_type=AnalysisErrorType.PROVIDER_ERROR,
+                )
             )
             break
 
-        attempt = AnalysisAttempt(model=output.model, latency_ms=_ms_since(started), output=output)
+        attempt = AnalysisAttempt(
+            model=output.model,
+            latency_ms=_ms_since(started),
+            output=output,
+            transient_retries=list(output.transient_retries),
+        )
         result.attempts.append(attempt)
         if output.stop_reason == "refusal":
             attempt.error = "model refused the request"
+            attempt.error_type = AnalysisErrorType.REFUSAL
             break
         try:
             attempt.report = validate_report(output.text, ids)
             break
         except ReportValidationError as exc:
             attempt.error = f"invalid report: {exc}"
+            attempt.error_type = AnalysisErrorType.INVALID_OUTPUT
             # Fall through to retry: models are non-deterministic, a second try often passes.
 
     return result

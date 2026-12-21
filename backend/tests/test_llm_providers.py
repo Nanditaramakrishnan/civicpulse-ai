@@ -18,6 +18,9 @@ from llm.providers.anthropic_provider import DEFAULT_MODEL, FALLBACK_BETA, Anthr
 from llm.providers.fake import FakeProvider
 from llm.providers.gemini import GeminiProvider
 from llm.providers.ollama_provider import OllamaProvider
+from llm.retry import RetryPolicy
+
+NO_WAIT = RetryPolicy(sleep=lambda seconds: None)  # tests never sleep
 
 SCHEMA = {"type": "object", "properties": {}, "additionalProperties": False}
 ARGS = dict(system="SYS", user="USER", json_schema=SCHEMA)
@@ -42,7 +45,7 @@ class Recorder:
 def gemini_with(result):
     call = Recorder(result)
     client = SimpleNamespace(models=SimpleNamespace(generate_content=call))
-    return GeminiProvider(api_key="k", model="gemini-test", timeout_seconds=10, max_output_tokens=500, client=client), call
+    return GeminiProvider(api_key="k", model="gemini-test", timeout_seconds=10, max_output_tokens=500, retry=NO_WAIT, client=client), call
 
 
 def test_gemini_request_and_response_mapping():
@@ -64,7 +67,7 @@ def test_gemini_request_and_response_mapping():
 
 
 def test_gemini_api_error_becomes_provider_error():
-    provider, _ = gemini_with(genai_errors.APIError(429, {"error": {"message": "quota"}}))
+    provider, _ = gemini_with(genai_errors.APIError(400, {"error": {"message": "bad request"}}))
     with pytest.raises(LLMProviderError, match="gemini"):
         provider.generate(**ARGS)
 
@@ -76,7 +79,7 @@ def ollama_with(result):
     call = Recorder(result)
     client = SimpleNamespace(chat=call)
     provider = OllamaProvider(
-        host="http://x", model="llama-test", timeout_seconds=10, num_ctx=32768, max_output_tokens=500, client=client
+        host="http://x", model="llama-test", timeout_seconds=10, num_ctx=32768, max_output_tokens=500, retry=NO_WAIT, client=client
     )
     return provider, call
 
@@ -117,7 +120,7 @@ def test_ollama_errors_become_provider_errors(error, message):
 def anthropic_with(result, model=None):
     call = Recorder(result)
     client = SimpleNamespace(beta=SimpleNamespace(messages=SimpleNamespace(create=call)))
-    provider = AnthropicProvider(api_key="k", model=model, timeout_seconds=10, max_output_tokens=500, client=client)
+    provider = AnthropicProvider(api_key="k", model=model, timeout_seconds=10, max_output_tokens=500, retry=NO_WAIT, client=client)
     return provider, call
 
 

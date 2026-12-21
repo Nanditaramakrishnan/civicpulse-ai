@@ -2,6 +2,7 @@
 
 from config import Settings, get_settings
 from llm.base import LLMProvider
+from llm.retry import RetryPolicy
 
 
 class LLMConfigError(Exception):
@@ -17,6 +18,10 @@ def _require(value, setting: str, provider: str):
 def get_provider(settings: Settings | None = None) -> LLMProvider:
     s = settings or get_settings()
     provider = s.llm_provider
+    retry = RetryPolicy(
+        max_retries=s.llm_transient_max_retries,
+        base_delay_seconds=s.llm_transient_base_delay_seconds,
+    )
 
     # Provider SDKs are imported lazily, so the fake provider needs none of them.
     if provider == "fake":
@@ -33,6 +38,7 @@ def get_provider(settings: Settings | None = None) -> LLMProvider:
             model=_require(s.llm_model, "LLM_MODEL", provider),
             timeout_seconds=s.llm_timeout_seconds,
             max_output_tokens=s.llm_max_output_tokens,
+            retry=retry,
         )
 
     if provider == "ollama":
@@ -44,6 +50,7 @@ def get_provider(settings: Settings | None = None) -> LLMProvider:
             timeout_seconds=s.llm_timeout_seconds,
             num_ctx=s.ollama_num_ctx,
             max_output_tokens=s.llm_max_output_tokens,
+            retry=retry,
         )
 
     if provider == "anthropic":
@@ -55,6 +62,7 @@ def get_provider(settings: Settings | None = None) -> LLMProvider:
             model=s.llm_model,
             timeout_seconds=s.llm_timeout_seconds,
             max_output_tokens=s.llm_max_output_tokens,
+            retry=retry,
         )
 
     raise LLMConfigError(f"Unknown LLM_PROVIDER: {provider}")

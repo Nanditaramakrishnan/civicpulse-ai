@@ -1,5 +1,10 @@
-from dataclasses import dataclass
-from typing import Any, Protocol
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from typing import TYPE_CHECKING, Any, Protocol
+
+if TYPE_CHECKING:
+    from llm.retry import TransientRetry
 
 # Name of the offline placeholder provider. Its output is never real analysis:
 # production refuses to start with it, and evaluation excludes its runs.
@@ -13,6 +18,8 @@ class LLMOutput:
     stop_reason: str | None = None
     input_tokens: int | None = None
     output_tokens: int | None = None
+    # Busy-server errors retried before this output arrived (not model failures).
+    transient_retries: list[TransientRetry] = field(default_factory=list)
 
 
 class LLMProviderError(Exception):

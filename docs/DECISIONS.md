@@ -225,3 +225,20 @@ Fake runs would inflate schema-validity and consistency scores (the fake is dete
 
 **Settings validation errors never echo setting values (`hide_input_in_errors`).**
 While testing the production guard, the startup error printed part of the settings input, which includes the database password and secret keys, and server startup errors end up in logs. Rejected Pydantic's default error output for settings.
+
+## Step 10a — Retrying busy-server errors
+
+**Busy-server errors (HTTP 429 and 503; Anthropic's 529 "overloaded") are retried automatically with exponential backoff.**
+The first real Gemini call failed with a temporary 503, and neither the SDK nor our code retried it. Up to 3 retries wait about 2, 4 and 8 seconds, each scaled by a random 75–100% so many clients don't retry in lockstep. Rejected failing on the first busy response, and rejected retrying other errors (auth, bad request), which won't fix themselves.
+
+**Every busy-server retry is recorded separately from the run's outcome (`transient_retries`), even when the run eventually succeeds.**
+Busy servers say nothing about the model, so they must not count as model failures in the evaluation, but they are still worth reporting. Each entry keeps the HTTP status, message and wait time. Rejected hiding retries inside the SDKs, which would make them invisible.
+
+**Each failed run has an `error_type`: `invalid_output`, `refusal`, `transient` or `provider_error`.**
+The schema-validity rate counts only `valid / (valid + invalid_output)`; busy-server and provider errors are reported but excluded, and refusals are reported separately. A database rule requires an error type on every failure and forbids one on success. Rejected parsing error messages later to guess the cause.
+
+**Anthropic's own SDK retries are turned off (`max_retries=0`); our retry handles them.**
+The SDK retries 429/5xx silently by default, which would hide busy errors from the evaluation. One retry mechanism for all providers keeps the records consistent. Rejected keeping two layers of retries.
+
+**Tests never sleep through real backoff delays.**
+The retry policy takes an injectable `sleep` function, and tests pass one that only records the requested waits. A test that accidentally used real sleeps added about 14 seconds to the suite and was fixed. Rejected slow tests that wait for real.

@@ -46,6 +46,9 @@ class Settings(BaseSettings):
     llm_model: str | None = None
     llm_timeout_seconds: float = 180.0
     llm_max_output_tokens: int = 16_000
+    # Retries for busy-server errors (HTTP 429/503), with exponential backoff.
+    llm_transient_max_retries: int = 3
+    llm_transient_base_delay_seconds: float = 2.0
     gemini_api_key: SecretStr | None = None
     ollama_host: str = "http://localhost:11434"
     # Ollama's default context window is small; 300 responses need much more.

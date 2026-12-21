@@ -130,6 +130,7 @@ def test_retries_once_after_invalid_output():
     result = run_analysis(provider, SURVEY, RESPONSES)
     assert [a.succeeded for a in result.attempts] == [False, True]
     assert result.attempts[0].error.startswith("invalid report")
+    assert result.attempts[0].error_type == "invalid_output"
     assert result.report is not None
 
 
@@ -143,6 +144,7 @@ def test_provider_errors_are_recorded_not_retried():
     result = run_analysis(provider, SURVEY, RESPONSES)
     assert len(result.attempts) == 1
     assert result.attempts[0].error == "rate limited"
+    assert result.attempts[0].error_type == "provider_error"
     assert result.attempts[0].model == provider.model
 
 
@@ -155,6 +157,7 @@ def test_refusal_is_recorded_not_retried(monkeypatch):
 
     result = run_analysis(Refuser(), SURVEY, RESPONSES)
     assert [a.error for a in result.attempts] == ["model refused the request"]
+    assert result.attempts[0].error_type == "refusal"
 
 
 def test_input_hash_depends_only_on_input():

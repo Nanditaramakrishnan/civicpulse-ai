@@ -24,6 +24,15 @@ class AnalysisPurpose(StrEnum):
     EVALUATION = "evaluation"
 
 
+class AnalysisErrorType(StrEnum):
+    """Why a run failed. Only INVALID_OUTPUT (and REFUSAL) reflect the model itself."""
+
+    INVALID_OUTPUT = "invalid_output"  # model answered, but the report failed validation
+    REFUSAL = "refusal"  # model declined to answer
+    TRANSIENT = "transient"  # provider stayed busy (429/503) through every retry
+    PROVIDER_ERROR = "provider_error"  # auth, quota, network, bad request...
+
+
 def enum_values(enum_cls: type[StrEnum]) -> list[str]:
     """Store enum *values* ("citizen") in the database, not member names ("CITIZEN")."""
     return [member.value for member in enum_cls]

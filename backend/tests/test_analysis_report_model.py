@@ -5,7 +5,7 @@ from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
 from models import AnalysisReport, Survey
-from models.enums import AnalysisPurpose, AnalysisStatus, SurveyStatus, UserRole
+from models.enums import AnalysisErrorType, AnalysisPurpose, AnalysisStatus, SurveyStatus, UserRole
 from tests.factories import make_user
 from tests.test_report_schema import VALID as VALID_REPORT
 
@@ -55,7 +55,8 @@ def test_successful_run_round_trips(db, survey):
 
 
 def test_failed_run_is_stored_with_error(db, survey):
-    db.add(run(survey, status=AnalysisStatus.FAILED, report=None, error="schema validation failed"))
+    db.add(run(survey, status=AnalysisStatus.FAILED, report=None, error="schema validation failed",
+               error_type=AnalysisErrorType.INVALID_OUTPUT))
     db.commit()
     assert db.scalar(select(AnalysisReport)).error == "schema validation failed"
 
@@ -65,14 +66,35 @@ def test_failed_run_is_stored_with_error(db, survey):
     [
         {"report": None},  # succeeded but no report
         {"error": "boom"},  # succeeded but has an error
-        {"status": AnalysisStatus.FAILED},  # failed but has a report and no error
-        {"status": AnalysisStatus.FAILED, "report": None},  # failed with no error
+        # failed but has a report and no error
+        {"status": AnalysisStatus.FAILED, "error_type": AnalysisErrorType.PROVIDER_ERROR},
+        # failed with no error
+        {"status": AnalysisStatus.FAILED, "report": None, "error_type": AnalysisErrorType.PROVIDER_ERROR},
     ],
 )
 def test_outcome_must_match_status(db, survey, overrides):
     db.add(run(survey, **overrides))
     with pytest.raises(IntegrityError, match="outcome_matches_status"):
         db.flush()
+
+
+@pytest.mark.parametrize(
+    "overrides",
+    [
+        {"status": AnalysisStatus.FAILED, "report": None, "error": "x"},  # failure without a type
+        {"error_type": AnalysisErrorType.TRANSIENT},  # success with an error type
+    ],
+)
+def test_error_type_must_match_status(db, survey, overrides):
+    db.add(run(survey, **overrides))
+    with pytest.raises(IntegrityError, match="error_type_matches_status"):
+        db.flush()
+
+
+def test_transient_retries_default_to_empty_list(db, survey):
+    db.add(run(survey))
+    db.commit()
+    assert db.scalar(select(AnalysisReport)).transient_retries == []
 
 
 def test_reports_deleted_with_their_survey(db, survey):
