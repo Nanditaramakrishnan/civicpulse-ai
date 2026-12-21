@@ -63,3 +63,35 @@ Hosting platforms poll it to decide whether the service is alive, so it reports 
 
 **Tests run against a separate `<DB_NAME>_test` database, rebuilt by migrations, with each test rolled back.**
 Tests never touch development data, every run exercises all migrations (downgrade and upgrade), and the rollback keeps tests isolated and fast. The app's database role has no permission to create databases (least privilege), so the test database is created once by an admin. Rejected SQLite for tests, which lacks Postgres features like the constraints added in step 3.
+
+## Step 5 — Users and authentication
+
+**Public signup always creates a citizen; government accounts are created with an admin script.**
+If signup accepted a `role` field, anyone could make themselves a government user and the role check would be meaningless. The signup schema rejects a `role` field outright, and operators run `python -m scripts.create_government_user`, which prompts for the password so it never appears in shell history. Rejected self-selected roles and government users promoting others through the API (it still needs a first government account, so the script is required anyway).
+
+**Stateless JWT access tokens (HS256, 60-minute expiry) sent as `Authorization: Bearer`.**
+The server stores no sessions, which keeps the API simple to scale and works the same from the React app and from scripts. The accepted algorithm is pinned on decode, so a forged token cannot pick a weaker one. Rejected cookie sessions (need server-side storage and CSRF protection) and refresh tokens (out of scope for this project).
+
+**The token carries only the user id; the role is read from the database on every request.**
+A role change or account deletion takes effect immediately instead of waiting for the token to expire. The cost is one primary-key lookup per request. Rejected putting the role in the token.
+
+**Login uses FastAPI's standard OAuth2 password form.**
+It makes the "Authorize" button on the interactive `/docs` page work, which is useful for demos and manual testing. Rejected a custom JSON login body.
+
+**Login failures look identical for unknown emails and wrong passwords.**
+Same message, and a bcrypt check runs even when the email does not exist, so neither the response nor its timing reveals which emails have accounts. Rejected the simpler early return for unknown emails.
+
+**Passwords limited to 8–72 bytes and emails stored in lowercase.**
+bcrypt silently ignores bytes after 72, so longer passwords are rejected rather than quietly truncated. Lowercase emails make `Ada@x.com` and `ada@x.com` the same account, enforced by the existing unique index. Rejected case-sensitive emails.
+
+**Duplicate emails are detected by catching the unique-index violation.**
+Checking "does this email exist?" before inserting has a race when two signups arrive at once; the database index is the single source of truth. Rejected check-then-insert.
+
+**Business logic in `services/`, HTTP handling in `routers/`.**
+The API and the admin script share the same `create_user` code, so validation and hashing cannot drift apart. Rejected putting the logic in the route functions.
+
+**401 for "not logged in", 403 for "logged in but wrong role".**
+Clients can tell "log in again" apart from "you are not allowed", and the role check is a reusable dependency (`require_role`). Rejected repeating the role check inside each route.
+
+**Responses relationships use `cascade="all, delete-orphan"` alongside `passive_deletes`.**
+Responses belong to their survey and their citizen. Without this, SQLAlchemy would try to set `survey_id` or `citizen_id` to NULL on responses already loaded in memory instead of deleting them. Rejected relying on the database cascade alone.

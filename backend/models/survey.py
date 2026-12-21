@@ -47,5 +47,6 @@ class Survey(Base):
     creator: Mapped[User] = relationship(back_populates="surveys")
     responses: Mapped[list[Response]] = relationship(
         back_populates="survey",
+        cascade="all, delete-orphan",
         passive_deletes=True,
     )

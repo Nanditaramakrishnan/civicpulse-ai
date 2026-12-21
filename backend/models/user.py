@@ -50,8 +50,10 @@ class User(Base):
         back_populates="creator",
         passive_deletes="all",
     )
-    # Citizen responses are deleted by the DB (ON DELETE CASCADE) with the user.
+    # Responses are owned by the citizen: deleted with them. Loaded ones are deleted
+    # by the ORM; unloaded ones by the DB (ON DELETE CASCADE) without loading them.
     responses: Mapped[list[Response]] = relationship(
         back_populates="citizen",
+        cascade="all, delete-orphan",
         passive_deletes=True,
     )
