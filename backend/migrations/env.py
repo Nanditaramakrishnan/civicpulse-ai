@@ -6,9 +6,7 @@ from sqlalchemy import pool
 from alembic import context
 
 from database import Base, DATABASE_URL
-from models.user import User
-from models.survey import Survey
-from models.response import Response
+import models  # noqa: F401  (registers all tables on Base.metadata)
 
 # Alembic Config object
 config = context.config
@@ -26,7 +24,7 @@ if config.config_file_name is not None:
 
 
 # SQLAlchemy metadata used by Alembic autogenerate.
-# Importing User above registers the "users" table with Base.metadata.
+# Importing the models package above registers every table with Base.metadata.
 target_metadata = Base.metadata
 
 
