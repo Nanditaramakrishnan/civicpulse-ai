@@ -63,13 +63,17 @@ def input_fingerprint(system: str, user: str, schema: dict) -> str:
     return hashlib.sha256(payload.encode()).hexdigest()
 
 
-def run_analysis(
-    provider: LLMProvider,
-    survey: SurveyInput,
-    responses: Sequence[ResponseInput],
-    *,
-    max_attempts: int = DEFAULT_MAX_ATTEMPTS,
-) -> AnalysisResult:
+@dataclass(frozen=True)
+class PreparedAnalysis:
+    """Everything sent to the model, built without calling it."""
+
+    user_prompt: str
+    response_ids: list[int]
+    input_hash: str
+
+
+def prepare_analysis(survey: SurveyInput, responses: Sequence[ResponseInput]) -> PreparedAnalysis:
+    """Validate the input and build the prompt and its fingerprint (no model call)."""
     if not responses:
         raise AnalysisInputError("There are no responses to analyse")
     if len(responses) > MAX_RESPONSES_PER_ANALYSIS:
@@ -77,15 +81,38 @@ def run_analysis(
             f"Analysis is limited to {MAX_RESPONSES_PER_ANALYSIS} responses "
             f"(this survey has {len(responses)})"
         )
-
     ordered = sorted(responses, key=lambda r: r.id)  # stable order -> stable fingerprint
     user = build_user_prompt(survey, ordered)
-    ids = [r.id for r in ordered]
+    return PreparedAnalysis(
+        user_prompt=user,
+        response_ids=[r.id for r in ordered],
+        input_hash=input_fingerprint(SYSTEM_PROMPT, user, REPORT_JSON_SCHEMA),
+    )
+
+
+def run_analysis(
+    provider: LLMProvider,
+    survey: SurveyInput,
+    responses: Sequence[ResponseInput],
+    *,
+    max_attempts: int = DEFAULT_MAX_ATTEMPTS,
+) -> AnalysisResult:
+    return run_prepared(provider, prepare_analysis(survey, responses), max_attempts=max_attempts)
+
+
+def run_prepared(
+    provider: LLMProvider,
+    prepared: PreparedAnalysis,
+    *,
+    max_attempts: int = DEFAULT_MAX_ATTEMPTS,
+) -> AnalysisResult:
+    user = prepared.user_prompt
+    ids = prepared.response_ids
     result = AnalysisResult(
         provider=provider.name,
         prompt_version=PROMPT_VERSION,
         schema_version=SCHEMA_VERSION,
-        input_hash=input_fingerprint(SYSTEM_PROMPT, user, REPORT_JSON_SCHEMA),
+        input_hash=prepared.input_hash,
         response_ids=ids,
     )
 

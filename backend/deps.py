@@ -8,7 +8,10 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
+from config import get_settings
 from database import get_db
+from llm.base import LLMProvider
+from llm.factory import LLMConfigError, get_provider
 from models import User
 from models.enums import UserRole
 from security import decode_access_token
@@ -55,6 +58,24 @@ def require_role(*roles: UserRole) -> Callable[[User], User]:
 
     return checker
 
+
+def get_llm_provider() -> LLMProvider:
+    """The configured LLM provider. Tests override this dependency."""
+    try:
+        return get_provider()
+    except LLMConfigError as exc:
+        raise HTTPException(status.HTTP_503_SERVICE_UNAVAILABLE, detail=f"AI analysis is not configured: {exc}")
+
+
+LLMProviderDep = Annotated[LLMProvider, Depends(get_llm_provider)]
+
+
+def get_analysis_daily_limit() -> int | None:
+    """ANALYSIS_DAILY_LIMIT setting. Tests override this dependency."""
+    return get_settings().analysis_daily_limit
+
+
+AnalysisDailyLimit = Annotated[int | None, Depends(get_analysis_daily_limit)]
 
 GovernmentUser = Annotated[User, Depends(require_role(UserRole.GOVERNMENT))]
 CitizenUser = Annotated[User, Depends(require_role(UserRole.CITIZEN))]

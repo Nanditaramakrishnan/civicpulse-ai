@@ -49,6 +49,9 @@ class Settings(BaseSettings):
     # Retries for busy-server errors (HTTP 429/503), with exponential backoff.
     llm_transient_max_retries: int = 3
     llm_transient_base_delay_seconds: float = 2.0
+    # Max AI calls per UTC day for officials' analyses (protects free-tier quota
+    # and cost). Each stored attempt counts; reused reports don't. Unset = no limit.
+    analysis_daily_limit: int | None = Field(default=50, ge=0)
     gemini_api_key: SecretStr | None = None
     ollama_host: str = "http://localhost:11434"
     # Ollama's default context window is small; 300 responses need much more.

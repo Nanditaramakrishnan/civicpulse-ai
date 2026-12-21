@@ -242,3 +242,38 @@ The SDK retries 429/5xx silently by default, which would hide busy errors from t
 
 **Tests never sleep through real backoff delays.**
 The retry policy takes an injectable `sleep` function, and tests pass one that only records the requested waits. A test that accidentally used real sleeps added about 14 seconds to the suite and was fixed. Rejected slow tests that wait for real.
+
+## Step 11 — Analysis endpoints
+
+**`POST /surveys/{id}/analysis` runs an analysis; `GET /surveys/{id}/analysis` returns the latest successful one; `GET /surveys/{id}/analysis/runs` lists every attempt.**
+Officials see one current report, while the run history (including failures, token use and busy-server retries) stays available for transparency and debugging. All three are government-only. Rejected returning only the latest report with no history.
+
+**Any government user can run an analysis, on open or closed surveys.**
+Running an analysis doesn't change the survey, so it follows the "view" rule (any official) rather than the "change" rule (creator only), and interim analysis of an open survey is useful during a consultation. Each report records the exact responses it analysed, so an analysis of an open survey stays traceable. Rejected creator-only analysis and closed-only analysis.
+
+**The analysis runs synchronously, and no database transaction is held during the model call.**
+Survey data is read and the transaction ended before calling the model (which can take 20+ seconds), then every attempt is saved. A test checks that no transaction is open during the call. Rejected a background job queue for now (more infrastructure than this project needs) and rejected holding a transaction open while waiting on the provider.
+
+**Failures map to distinct HTTP codes: 503 with `Retry-After` when the provider is busy, 502 for provider errors or invalid output, 503 when AI is not configured, 409 for drafts, 422 for no responses or over 300.**
+Clients can tell "try again later" from "the model failed" from "fix your request", and the response includes the stored run ids. Rejected a generic 500 for every failure.
+
+**The API response adds code-computed sentiment counts and an advisory notice to the stored report.**
+Counts always match the labels, and every report states that it supports, not replaces, human decisions and that `decision_signal` is advisory only. Rejected leaving the advisory label to the frontend.
+
+**The LLM provider is a FastAPI dependency.**
+Tests swap in scripted providers (busy, invalid, erroring) per request without touching configuration. Rejected creating the provider inside the route.
+
+**Known limitation: two simultaneous analysis requests for the same survey both run.**
+Each produces its own stored run, so nothing is lost or corrupted, only some duplicated work. A per-survey lock would prevent it but adds complexity this project doesn't need yet.
+
+**Identical analyses are reused instead of calling the AI again.**
+Before calling the model, the service computes the input fingerprint; if a successful officials' report exists with the same fingerprint, provider, model, prompt version and schema version, it is returned with `200` and `reused: true`, and nothing new is stored. Repeated clicks on "Analyse" then cost nothing and give a stable answer, while any change to the responses, prompt, schema or model triggers a fresh analysis. Rejected caching by survey id, which would serve stale reports after responses change.
+
+**Evaluation runs never reuse reports, and officials' requests never reuse evaluation runs.**
+Phase E measures consistency across repeated calls on identical input, so reuse would defeat it; and evaluation runs are not meant for officials. Rejected one shared cache for both purposes.
+
+**A configurable daily limit on new AI calls (`ANALYSIS_DAILY_LIMIT`, default 50 per UTC day) returns `429` with a clear message, the limit, the reset time and `Retry-After`.**
+It protects free-tier quota now and cost later. Every stored attempt counts (each is one AI call), reused reports don't, and evaluation runs are excluded because the evaluation script controls its own run count. `0` disables new analyses; leaving it unset removes the limit. Rejected a per-user limit, which doesn't protect the shared quota.
+
+**Known limitation: the limit is checked before each request, so it can be exceeded slightly.**
+One request can make two AI calls (a validation retry), and two simultaneous requests can both pass the check. Exact enforcement would need a lock or a reservation step; a small overshoot is acceptable for a quota guard.
