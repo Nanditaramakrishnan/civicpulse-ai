@@ -57,3 +57,4 @@ def require_role(*roles: UserRole) -> Callable[[User], User]:
 
 
 GovernmentUser = Annotated[User, Depends(require_role(UserRole.GOVERNMENT))]
+CitizenUser = Annotated[User, Depends(require_role(UserRole.CITIZEN))]

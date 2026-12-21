@@ -115,3 +115,20 @@ This prevents one official from changing another's survey by accident while keep
 
 **`status` and `created_by` are rejected in create and update requests.**
 The server sets them (new surveys are drafts owned by the caller), and rejecting them with a 422 makes mistakes visible instead of silently ignoring them. Rejected silently ignoring unknown fields.
+
+## Step 7 — Responses
+
+**Government users see what citizens said, never who said it.**
+The response schema returned by the API has no `citizen_id`, so officials can read and analyse feedback without being able to tie it to a person, and citizens can speak freely. The link is still stored so each citizen can manage their own response. Rejected showing author identities to government users.
+
+**Citizens can edit or withdraw their own response, but only while the survey is open.**
+People can change their minds during the consultation, but once a survey closes the set of answers is fixed for analysis. Responses are addressed as `/surveys/{id}/responses/me`, since each citizen has at most one per survey. Rejected immutable responses and edits after closing.
+
+**Submitting, editing and withdrawing take a shared (`FOR SHARE`) lock on the survey row.**
+Many citizens can submit at the same time, but a concurrent "close survey" waits until in-flight submissions finish, so no response can slip in after the survey closes. Rejected an unlocked "is it open?" check, which has a race with closing, and an exclusive lock, which would make submissions queue behind each other.
+
+**Only citizens can respond; government users get 403.**
+Officials running the consultation should not add answers to it. Rejected letting any logged-in user respond.
+
+**Response text is limited to 1–5,000 characters after trimming whitespace.**
+Empty answers add nothing, and a cap keeps storage and later AI prompt sizes predictable. Rejected unlimited text.
