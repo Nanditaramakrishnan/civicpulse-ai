@@ -95,3 +95,23 @@ Clients can tell "log in again" apart from "you are not allowed", and the role c
 
 **Responses relationships use `cascade="all, delete-orphan"` alongside `passive_deletes`.**
 Responses belong to their survey and their citizen. Without this, SQLAlchemy would try to set `survey_id` or `citizen_id` to NULL on responses already loaded in memory instead of deleting them. Rejected relying on the database cascade alone.
+
+## Step 6 — Surveys
+
+**One-way lifecycle: draft → open → closed.**
+Responses are accepted only while a survey is open, and a closed survey is final, so an AI report on a closed survey always describes a fixed set of answers. Status changes go through a dedicated `POST /surveys/{id}/status` endpoint that checks the allowed transitions. Rejected reopening closed surveys and setting `status` through the general edit endpoint.
+
+**Only drafts can be edited or deleted.**
+Changing the question after people have answered would make their responses (and any report) refer to a different question, and opened surveys are a public record. Rejected editing open surveys and deleting surveys that have responses.
+
+**Status changes use a conditional `UPDATE ... WHERE status = <what we read>`.**
+If two requests race (for example, "close" clicked twice), exactly one succeeds and the other gets a 409 instead of both applying. This avoids holding row locks. Rejected read-then-write without a check, and `SELECT ... FOR UPDATE`, which works but holds a lock for the whole request.
+
+**Citizens never see drafts, and get 404 rather than 403 for them.**
+Drafts are work in progress, and a 403 would confirm that a survey with that id exists. Rejected a separate "forbidden" response for hidden surveys.
+
+**Only a survey's creator can edit it, change its status or delete it; any government user can view all surveys.**
+This prevents one official from changing another's survey by accident while keeping drafts visible to colleagues. Confirmed as a deliberate choice over a shared-team model; rejected letting any government user modify any survey.
+
+**`status` and `created_by` are rejected in create and update requests.**
+The server sets them (new surveys are drafts owned by the caller), and rejecting them with a 422 makes mistakes visible instead of silently ignoring them. Rejected silently ignoring unknown fields.
