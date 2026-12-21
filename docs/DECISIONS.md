@@ -119,7 +119,7 @@ The server sets them (new surveys are drafts owned by the caller), and rejecting
 ## Step 7 — Responses
 
 **Government users see what citizens said, never who said it.**
-The response schema returned by the API has no `citizen_id`, so officials can read and analyse feedback without being able to tie it to a person, and citizens can speak freely. The link is still stored so each citizen can manage their own response. Rejected showing author identities to government users.
+The response schema returned by the API has no `citizen_id`, so officials can read and analyse feedback without being able to tie it to a person, and citizens can speak freely. The link is still stored so each citizen can manage their own response. Confirmed as a deliberate choice; rejected showing author identities to government users.
 
 **Citizens can edit or withdraw their own response, but only while the survey is open.**
 People can change their minds during the consultation, but once a survey closes the set of answers is fixed for analysis. Responses are addressed as `/surveys/{id}/responses/me`, since each citizen has at most one per survey. Rejected immutable responses and edits after closing.
@@ -132,3 +132,32 @@ Officials running the consultation should not add answers to it. Rejected lettin
 
 **Response text is limited to 1–5,000 characters after trimming whitespace.**
 Empty answers add nothing, and a cap keeps storage and later AI prompt sizes predictable. Rejected unlimited text.
+
+## Step 8 — AI decision report schema
+
+**A label for every response (sentiment + topics), not just an overall summary.**
+Per-response labels can be compared directly against hand labels and across repeated runs, which makes the AI measurable; a free-text summary cannot be scored. Rejected a summary-only report.
+
+**A fixed list of 11 civic topics instead of free-form themes.**
+Fixed labels make agreement measurable (accuracy and per-topic F1) and keep runs comparable; theme titles stay free text so the report still reads naturally. Rejected free-form themes, which cannot be matched reliably against hand labels.
+
+**Sentiment means support or opposition toward the proposal, not mood.**
+"I'm furious the council waited this long — build it!" counts as positive. The same definitions are in the schema sent to Claude and in `docs/LABELING_GUIDE.md`, so the model and the human labeler follow the same rules. Rejected general-mood sentiment, which says little about the decision.
+
+**Labels follow only what the text says: no inferred motives, and process-only complaints are neutral.**
+Topics are labeled only when the response mentions them, and a complaint only about the process with no view on the proposal is `neutral` with topic `process_and_trust`. Both rules are in the labeling guide and in the schema Claude receives, and a test keeps them in sync. Rejected guessing who the writer is or reading opposition into process complaints.
+
+**Sentiment counts are computed in code from the per-response labels.**
+Language models are unreliable at counting, while counting labels in code is exact and always consistent with the labels shown. Rejected asking the model for the counts.
+
+**Every theme, concern and recommendation must cite response ids.**
+Our code can then reject reports that cite responses that don't exist, which catches invented claims. Rejected uncited claims.
+
+**`decision_signal` (proceed / proceed with changes / reconsider / insufficient feedback) is kept but marked advisory only.**
+It gives officials a quick read of the feedback while making clear that people, not the model, make the decision. Phase E measures how consistent it is across repeated runs. Rejected both dropping it and presenting it as a recommendation to act on.
+
+**Fixed values use enums; length and count limits are checked in code.**
+Structured outputs guarantee enum values but do not support length or count constraints, which the Python SDK strips and re-validates after parsing. Rejected constraints the API would silently ignore.
+
+**Analysis is capped at 300 responses per survey (known limitation).**
+One label per response means the report grows with the survey, and the cap keeps output size, cost and latency predictable. Larger surveys would need batching, which is future work. Rejected unlimited analysis.
