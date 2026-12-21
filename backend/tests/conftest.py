@@ -24,6 +24,9 @@ TEST_DB_NAME = os.environ.get("TEST_DB_NAME", f"{_base_db}_test")
 if not TEST_DB_NAME.endswith("_test"):
     raise RuntimeError(f"Refusing to run tests against non-test database {TEST_DB_NAME!r}")
 os.environ["DB_NAME"] = TEST_DB_NAME
+# Tests never call a real LLM (no network, no cost), whatever backend/.env says.
+os.environ["LLM_PROVIDER"] = "fake"
+os.environ["APP_ENV"] = "test"
 get_settings.cache_clear()
 
 from alembic import command  # noqa: E402

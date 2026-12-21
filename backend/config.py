@@ -6,9 +6,9 @@ them), then fall back to backend/.env for local development.
 
 from functools import lru_cache
 from pathlib import Path
-from typing import Annotated
+from typing import Annotated, Literal
 
-from pydantic import Field, SecretStr, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, NoDecode, SettingsConfigDict
 
 ENV_FILE = Path(__file__).resolve().parent / ".env"
@@ -19,7 +19,13 @@ class Settings(BaseSettings):
         env_file=ENV_FILE,
         env_file_encoding="utf-8",
         extra="ignore",  # tolerate unrelated keys in .env
+        # Never echo setting values in validation errors: they include secrets
+        # (DB password, JWT key, API keys) and startup errors end up in logs.
+        hide_input_in_errors=True,
     )
+
+    # Where the app is running. The deployed server must set APP_ENV=production.
+    app_env: Literal["development", "test", "production"] = "development"
 
     # PostgreSQL
     db_user: str
@@ -33,10 +39,36 @@ class Settings(BaseSettings):
     jwt_algorithm: str = "HS256"
     jwt_expire_minutes: int = 60
 
+    # LLM provider for survey analysis. "fake" needs no network or key.
+    llm_provider: Literal["fake", "gemini", "ollama", "anthropic"] = "fake"
+    # Model name for the chosen provider. Required for gemini and ollama
+    # (their available models change often); anthropic defaults to claude-opus-5-5.
+    llm_model: str | None = None
+    llm_timeout_seconds: float = 180.0
+    llm_max_output_tokens: int = 16_000
+    gemini_api_key: SecretStr | None = None
+    ollama_host: str = "http://localhost:11434"
+    # Ollama's default context window is small; 300 responses need much more.
+    ollama_num_ctx: int = 32_768
+    # Read from backend/.env locally (never set system-wide on the dev Mac:
+    # Claude Code would pick it up). On a server, a normal env var is fine.
+    anthropic_api_key: SecretStr | None = None
+
     # Browser origins allowed to call the API (comma-separated in env).
     cors_origins: Annotated[list[str], NoDecode] = Field(
         default=["http://localhost:5173"],  # Vite dev server
     )
+
+    @model_validator(mode="after")
+    def no_fake_llm_in_production(self) -> "Settings":
+        # The fake provider produces keyword-based placeholder reports. Officials
+        # must never see those as real analysis, so production refuses to start.
+        if self.app_env == "production" and self.llm_provider == "fake":
+            raise ValueError(
+                "LLM_PROVIDER=fake is not allowed when APP_ENV=production; "
+                "set LLM_PROVIDER to gemini, ollama or anthropic"
+            )
+        return self
 
     @field_validator("cors_origins", mode="before")
     @classmethod

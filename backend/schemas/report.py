@@ -23,6 +23,9 @@ from pydantic import BaseModel, ConfigDict, Field
 # Larger surveys would need batching (future work).
 MAX_RESPONSES_PER_ANALYSIS = 300
 
+# Bump when the report schema changes; stored with every analysis run.
+SCHEMA_VERSION = "v1"
+
 
 class Sentiment(StrEnum):
     """Support or opposition toward the survey's proposal, not general mood."""

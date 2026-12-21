@@ -187,3 +187,41 @@ By default SQLAlchemy writes the JSON value `null`, which a database `IS NOT NUL
 
 **Token counts and latency are stored per run.**
 They give the cost and speed of each analysis, and the evaluation can report both. Rejected tracking cost only in the Anthropic console.
+
+## Step 10 — Provider-agnostic LLM layer
+
+**One setting (`LLM_PROVIDER`) switches between a fake provider, Google Gemini, Ollama and Anthropic Claude.**
+Development and evaluation can run for free (offline fake, Gemini's free tier or a local model) while the paid Claude integration stays ready for later. Each provider is a small adapter behind one interface (`generate(system, user, json_schema) -> raw text + usage`). Rejected a Claude-only client, which would make every development run cost money.
+
+**All providers get the same prompt and the same JSON Schema, and their output goes through the same validation.**
+The schema is generated once from the Pydantic report model, with `$ref`s inlined and length/count limits removed (structured outputs reject them), and the full Pydantic model then re-checks everything, including the limits. On top of the schema check, every response must be labeled exactly once and every cited id must exist. Rejected each provider's own parsing helper (e.g. Anthropic's `parse()`), which would apply different rules and discard the raw text and token counts when validation fails.
+
+**Each stored run records the provider and the model that actually served it.**
+Results from different providers are not interchangeable (a local 8B model and Claude will score differently), so every evaluation number must be traceable to its provider and model. Rejected recording only the model name, which is ambiguous across providers.
+
+**Invalid output is retried once; provider errors and refusals are not.**
+Models are non-deterministic, so a second try often fixes a malformed report, while repeating an auth, quota or refusal failure only wastes time or money (the SDKs already retry transient network errors). Every attempt is kept for the schema-validity rate. Rejected unlimited retries.
+
+**The fake provider builds a valid report with simple keyword rules.**
+The whole pipeline (API, storage, analytics, evaluation script) can run end to end with no network, and tests can script exact outputs, including invalid ones. Its labels are clearly marked as not real analysis. Rejected tests that call a real model.
+
+**The test suite always forces `LLM_PROVIDER=fake`, whatever `.env` says.**
+Tests must never spend money or hit rate limits, even on a machine configured for Gemini or Claude. Rejected relying on developers to switch the setting back.
+
+**Response text is HTML-escaped inside `<response>` tags, and the system prompt says responses are untrusted data.**
+Citizen text is user input sent to a model, so a response must not be able to close its tag or pose as instructions (prompt injection). Rejected inserting raw text into the prompt.
+
+**Claude requests enable server-side refusal fallbacks and set effort to `high`.**
+If Claude declines, the API retries on a fallback model in the same call instead of failing the analysis; `high` effort is set explicitly because Opus 5.5 defaults to `medium`. Rejected leaving both at their defaults.
+
+**Gemini and Ollama require `LLM_MODEL`; Claude defaults to `claude-opus-5-5`.**
+Free-tier and local model names change often, so a hard-coded default would go stale; the setting fails fast with a clear message. Rejected guessing a default model name.
+
+**Production refuses to start with `LLM_PROVIDER=fake` (`APP_ENV=production`).**
+The fake provider's keyword-based placeholder reports must never be shown to officials as real analysis, and a misconfigured deploy should fail loudly at startup rather than quietly serve fake reports. Rejected a warning in the logs, which is easy to miss.
+
+**Evaluation reads runs only through `evaluation.data`, which excludes fake-provider runs and refuses to start with the fake provider.**
+Fake runs would inflate schema-validity and consistency scores (the fake is deterministic and always valid), so they must never count. Filtering in one place means a future evaluation script can't forget the rule. Rejected filtering in each evaluation query.
+
+**Settings validation errors never echo setting values (`hide_input_in_errors`).**
+While testing the production guard, the startup error printed part of the settings input, which includes the database password and secret keys, and server startup errors end up in logs. Rejected Pydantic's default error output for settings.

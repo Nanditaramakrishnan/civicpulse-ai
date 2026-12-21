@@ -81,6 +81,7 @@ class AnalysisReport(Base):
     )
 
     # Provenance: exactly what produced this run.
+    provider: Mapped[str] = mapped_column(String(30), nullable=False)  # fake | gemini | ollama | anthropic
     model: Mapped[str] = mapped_column(String(100), nullable=False)
     prompt_version: Mapped[str] = mapped_column(String(50), nullable=False)
     schema_version: Mapped[str] = mapped_column(String(50), nullable=False)

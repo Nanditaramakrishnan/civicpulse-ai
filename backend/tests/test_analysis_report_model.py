@@ -28,6 +28,7 @@ def run(survey, **overrides) -> AnalysisReport:
         survey_id=survey.id,
         purpose=AnalysisPurpose.API,
         status=AnalysisStatus.SUCCEEDED,
+        provider="anthropic",
         model="claude-opus-5-5",
         prompt_version="v1",
         schema_version="v1",
