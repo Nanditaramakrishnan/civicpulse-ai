@@ -1,0 +1,22 @@
+{
+  "surveys": [
+    {
+      "file": "rezoning.csv",
+      "title": "Rezone part of Fairview Park for affordable housing",
+      "description": "The city proposes rezoning the northern 4 acres of the 10-acre Fairview Park to build about 120 affordable homes. The remaining 6 acres would be upgraded with new paths, lighting, a playground and a dog run.",
+      "policy_context": "60% of homes reserved for households earning under 80% of the area median income. Construction 2028-2030. Park upgrades ($3M) funded by the developer."
+    },
+    {
+      "file": "library.csv",
+      "title": "Reduce Central Library opening hours",
+      "description": "To save $450,000 a year, Central Library would close on Sundays and Monday mornings, and weekday closing time would move from 8pm to 6pm.",
+      "policy_context": "Savings fund three mobile library vans serving outer suburbs. Four vacant staff positions would not be refilled; no layoffs."
+    },
+    {
+      "file": "speed_cameras.csv",
+      "title": "Install speed cameras near schools and on major roads",
+      "description": "The city proposes 25 fixed speed cameras near schools and on major roads. Fines would be $150, with revenue ring-fenced for road safety projects.",
+      "policy_context": "A comparable city's pilot saw 30% fewer serious crashes. Setup cost $1.2M. Cameras operated by a private contractor."
+    }
+  ]
+}

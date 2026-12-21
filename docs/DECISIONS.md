@@ -277,3 +277,20 @@ It protects free-tier quota now and cost later. Every stored attempt counts (eac
 
 **Known limitation: the limit is checked before each request, so it can be exceeded slightly.**
 One request can make two AI calls (a validation retry), and two simultaneous requests can both pass the check. Exact enforcement would need a lock or a reservation step; a small overshoot is acceptable for a quota guard.
+
+## Step 13 — Hand-labeled test set
+
+**A test set of 3 surveys × 15 responses, labeled entirely by a human.**
+Agreement with the model is only meaningful if the reference labels are independent of it, so Claude wrote the response texts but never labels, label suggestions or hints. 45 responses give usable agreement numbers while keeping labeling manageable and the evaluation within free-tier limits. Rejected model-assisted labeling, which would bias the reference toward the model.
+
+**No hints anywhere: neutral file names, ids 1–15 per survey, and a random row order that isn't reproducible.**
+Grouping or ordering by intended answer would leak it to the labeler (and to anyone reading the files). Rejected generating the order from a fixed seed or keeping a record of intended labels.
+
+**One CSV per survey (`id, response_text, sentiment, topics, notes`), topics separated by `;`, plus `surveys.json` with each survey's proposal text.**
+CSV opens in any spreadsheet app, and semicolons avoid clashing with CSV commas. Rejected JSON or YAML for labeling, which is error-prone to edit by hand.
+
+**A checker (`python -m evaluation.check_labels`) validates format and reports progress, but never fills in or suggests labels.**
+It catches typos, unknown sentiments or topics, more than three topics, `other` combined with other topics, and broken rows before they can silently distort the evaluation. Rejected discovering label typos only when evaluation numbers look wrong.
+
+**No analysis is run on the test set until labeling is finished.**
+Seeing model output first would anchor the human labels. Rejected labeling and model runs in parallel.
