@@ -7,7 +7,8 @@ from alembic import context
 
 from database import Base, DATABASE_URL
 from models.user import User
-
+from models.survey import Survey
+from models.response import Response
 
 # Alembic Config object
 config = context.config
