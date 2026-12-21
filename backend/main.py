@@ -1,10 +1,26 @@
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
+
+from config import get_settings
+from routers import health
+
+settings = get_settings()
 
 app = FastAPI(
     title="CivicPulse AI",
     description="AI-powered civic intelligence platform",
     version="2.0.0",
 )
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=settings.cors_origins,
+    allow_credentials=False,  # auth uses Bearer tokens, not cookies
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+app.include_router(health.router)
 
 
 @app.get("/")

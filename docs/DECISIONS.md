@@ -43,3 +43,23 @@ Every constraint gets a predictable name, so migrations can always drop or alter
 
 **CHECK constraints written by hand in the migration.**
 Alembic autogenerate does not detect CHECK constraints, so generated migrations are always reviewed and completed by hand. Rejected trusting autogenerate output unreviewed.
+
+## Step 4 — App foundation
+
+**Typed settings with `pydantic-settings`: environment variables first, `backend/.env` as a local fallback.**
+Hosts like Render and Railway inject secrets as environment variables, while local development uses `.env`; missing or mistyped settings fail at startup instead of mid-request. The Claude API key is never set system-wide on the developer machine, so it cannot leak into other tools. Rejected scattered `os.getenv()` calls.
+
+**One database session per request via a `get_db` dependency.**
+Each request gets its own session that is always closed, and tests can swap it for a rolled-back one. Rejected a shared global session, which leaks state between requests.
+
+**Code split into `routers/` (HTTP), `schemas/` (Pydantic request/response shapes) and `models/` (database tables).**
+API shapes can change without touching the database and vice versa, and response schemas control exactly which fields leave the API (for example, never `password_hash`). Rejected returning ORM objects directly.
+
+**CORS allow-list from settings, defaulting to the Vite dev server; no credentials.**
+Only the known frontend origin may call the API from a browser, and since auth uses Bearer tokens rather than cookies, credentials mode is off. Rejected `allow_origins=["*"]`.
+
+**`/health` endpoint that also queries the database.**
+Hosting platforms poll it to decide whether the service is alive, so it reports unhealthy when the database is unreachable. Rejected a static "ok" response.
+
+**Tests run against a separate `<DB_NAME>_test` database, rebuilt by migrations, with each test rolled back.**
+Tests never touch development data, every run exercises all migrations (downgrade and upgrade), and the rollback keeps tests isolated and fast. The app's database role has no permission to create databases (least privilege), so the test database is created once by an admin. Rejected SQLite for tests, which lacks Postgres features like the constraints added in step 3.

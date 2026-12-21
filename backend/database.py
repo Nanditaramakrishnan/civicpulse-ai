@@ -1,39 +1,39 @@
-import os
+from collections.abc import Iterator
 
-from dotenv import load_dotenv
 from sqlalchemy import MetaData, create_engine
 from sqlalchemy.engine import URL
-from sqlalchemy.orm import DeclarativeBase, sessionmaker
+from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
+from config import get_settings
 
-load_dotenv()
-
-DB_USER = os.getenv("DB_USER")
-DB_PASSWORD = os.getenv("DB_PASSWORD")
-DB_HOST = os.getenv("DB_HOST", "localhost")
-DB_PORT = os.getenv("DB_PORT", "5432")
-DB_NAME = os.getenv("DB_NAME")
-
-if not all([DB_USER, DB_PASSWORD, DB_NAME]):
-    raise RuntimeError("Database environment variables are not fully configured")
-
+settings = get_settings()
 
 DATABASE_URL = URL.create(
     drivername="postgresql+psycopg",
-    username=DB_USER,
-    password=DB_PASSWORD,
-    host=DB_HOST,
-    port=int(DB_PORT),
-    database=DB_NAME,
+    username=settings.db_user,
+    password=settings.db_password,
+    host=settings.db_host,
+    port=settings.db_port,
+    database=settings.db_name,
 )
 
-engine = create_engine(DATABASE_URL)
+# pool_pre_ping drops dead connections (e.g. after a managed DB restarts).
+engine = create_engine(DATABASE_URL, pool_pre_ping=True)
 
 SessionLocal = sessionmaker(
     bind=engine,
     autoflush=False,
     autocommit=False,
 )
+
+
+def get_db() -> Iterator[Session]:
+    """FastAPI dependency: one session per request, always closed afterwards."""
+    db = SessionLocal()
+    try:
+        yield db
+    finally:
+        db.close()
 
 
 # Deterministic constraint names so Alembic can always drop/alter them.
