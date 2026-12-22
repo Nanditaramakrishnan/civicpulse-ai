@@ -7,7 +7,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
-from llm.analyzer import AnalysisAttempt, AnalysisResult, prepare_analysis, run_prepared
+from llm.analyzer import AnalysisAttempt, AnalysisResult, PreparedAnalysis, prepare_analysis, run_prepared
 from llm.base import LLMProvider
 from llm.prompt import PROMPT_VERSION, ResponseInput, SurveyInput
 from models import AnalysisReport, Response, Survey, User
@@ -102,6 +102,17 @@ def check_daily_limit(db: Session, limit: int | None, now: datetime | None = Non
         raise DailyLimitReachedError(limit, _start_of_utc_day(now) + timedelta(days=1))
 
 
+def prepare_survey_analysis(db: Session, survey: Survey) -> PreparedAnalysis:
+    """The exact model input for the survey's current responses (no model call)."""
+    responses = db.scalars(
+        select(Response).where(Response.survey_id == survey.id).order_by(Response.id)
+    ).all()
+    return prepare_analysis(
+        SurveyInput(survey.title, survey.description, survey.policy_context),
+        [ResponseInput(r.id, r.response_text) for r in responses],
+    )
+
+
 def analyze_survey(
     db: Session,
     survey_id: int,
@@ -128,13 +139,7 @@ def analyze_survey(
     if survey.status is SurveyStatus.DRAFT:
         raise SurveyNotAnalysableError("Draft surveys have no responses to analyse")
 
-    responses = db.scalars(
-        select(Response).where(Response.survey_id == survey.id).order_by(Response.id)
-    ).all()
-    prepared = prepare_analysis(  # raises AnalysisInputError
-        SurveyInput(survey.title, survey.description, survey.policy_context),
-        [ResponseInput(r.id, r.response_text) for r in responses],
-    )
+    prepared = prepare_survey_analysis(db, survey)  # raises AnalysisInputError
 
     if purpose is AnalysisPurpose.API:
         reusable = find_reusable_report(db, prepared.input_hash, provider)

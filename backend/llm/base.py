@@ -26,6 +26,15 @@ class LLMProviderError(Exception):
     """The provider could not produce an output (network, auth, rate limit, refusal...)."""
 
 
+class LLMTimeoutError(LLMProviderError):
+    """The request ran out of time (client timeout or HTTP 504).
+
+    Like a busy server, it says nothing about the model's ability, so it is
+    recorded as transient, not as a model failure. It is not retried
+    automatically: each try can take minutes.
+    """
+
+
 class LLMProvider(Protocol):
     name: str
     model: str

@@ -2,11 +2,12 @@
 
 from typing import Any
 
+import httpx
 from google import genai
 from google.genai import errors as genai_errors
 from google.genai import types
 
-from llm.base import LLMOutput, LLMProviderError
+from llm.base import LLMOutput, LLMProviderError, LLMTimeoutError
 from llm.retry import TRANSIENT_STATUSES, LLMTransientError, RetryPolicy, with_transient_retries
 
 
@@ -55,7 +56,11 @@ class GeminiProvider:
             )
         except LLMTransientError:
             raise
+        except httpx.TimeoutException as exc:
+            raise LLMTimeoutError(f"gemini: request timed out ({exc})") from exc
         except genai_errors.APIError as exc:
+            if exc.code == 504:  # DEADLINE_EXCEEDED: the server gave up within our timeout
+                raise LLMTimeoutError(f"gemini: {exc}") from exc
             raise LLMProviderError(f"gemini: {exc}") from exc
 
         candidate = response.candidates[0] if response.candidates else None

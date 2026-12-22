@@ -5,7 +5,7 @@ from typing import Any
 import httpx
 import ollama
 
-from llm.base import LLMOutput, LLMProviderError
+from llm.base import LLMOutput, LLMProviderError, LLMTimeoutError
 from llm.retry import TRANSIENT_STATUSES, LLMTransientError, RetryPolicy, with_transient_retries
 
 
@@ -55,6 +55,8 @@ class OllamaProvider:
             raise
         except ollama.ResponseError as exc:
             raise LLMProviderError(f"ollama: {exc.error}") from exc
+        except httpx.TimeoutException as exc:
+            raise LLMTimeoutError(f"ollama: request timed out ({exc}); try a larger LLM_TIMEOUT_SECONDS") from exc
         except (httpx.HTTPError, ConnectionError) as exc:
             raise LLMProviderError(f"ollama: cannot reach server ({exc}). Is `ollama serve` running?") from exc
 

@@ -10,7 +10,7 @@ from typing import Any
 
 import anthropic
 
-from llm.base import LLMOutput, LLMProviderError
+from llm.base import LLMOutput, LLMProviderError, LLMTimeoutError
 from llm.retry import TRANSIENT_STATUSES, LLMTransientError, RetryPolicy, with_transient_retries
 
 DEFAULT_MODEL = "claude-opus-5-5"
@@ -67,6 +67,12 @@ class AnthropicProvider:
             )
         except LLMTransientError:
             raise
+        except anthropic.APITimeoutError as exc:
+            raise LLMTimeoutError(f"anthropic: request timed out ({exc})") from exc
+        except anthropic.APIStatusError as exc:
+            if exc.status_code == 504:
+                raise LLMTimeoutError(f"anthropic: {exc}") from exc
+            raise LLMProviderError(f"anthropic: {exc}") from exc
         except anthropic.APIError as exc:
             raise LLMProviderError(f"anthropic: {exc}") from exc
 

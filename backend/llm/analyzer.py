@@ -11,7 +11,7 @@ import time
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 
-from llm.base import LLMOutput, LLMProvider, LLMProviderError
+from llm.base import LLMOutput, LLMProvider, LLMProviderError, LLMTimeoutError
 from llm.prompt import PROMPT_VERSION, SYSTEM_PROMPT, ResponseInput, SurveyInput, build_user_prompt
 from llm.retry import LLMTransientError, TransientRetry
 from llm.schema import structured_output_schema
@@ -129,6 +129,17 @@ def run_prepared(
                     error=str(exc),
                     error_type=AnalysisErrorType.TRANSIENT,
                     transient_retries=exc.retries,
+                )
+            )
+            break
+        except LLMTimeoutError as exc:
+            # Ran out of time: not a model failure, and not retried here (each try is slow).
+            result.attempts.append(
+                AnalysisAttempt(
+                    model=provider.model,
+                    latency_ms=_ms_since(started),
+                    error=str(exc),
+                    error_type=AnalysisErrorType.TRANSIENT,
                 )
             )
             break

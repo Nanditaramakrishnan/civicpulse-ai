@@ -44,7 +44,7 @@ class Settings(BaseSettings):
     # Model name for the chosen provider. Required for gemini and ollama
     # (their available models change often); anthropic defaults to claude-opus-5-5.
     llm_model: str | None = None
-    llm_timeout_seconds: float = 180.0
+    llm_timeout_seconds: float = 300.0
     llm_max_output_tokens: int = 16_000
     # Retries for busy-server errors (HTTP 429/503), with exponential backoff.
     llm_transient_max_retries: int = 3

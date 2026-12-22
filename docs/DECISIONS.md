@@ -294,3 +294,29 @@ It catches typos, unknown sentiments or topics, more than three topics, `other` 
 
 **No analysis is run on the test set until labeling is finished.**
 Seeing model output first would anchor the human labels. Rejected labeling and model runs in parallel.
+
+## Step 14 — Evaluation script
+
+**The test set is stored as ordinary closed surveys owned by a dedicated evaluation account, and analysed through the same `analyze_survey` code officials use, with `purpose=evaluation`.**
+That way the evaluation measures the real pipeline (prompt, provider, validation, retries, storage) rather than a separate copy of it. The accounts get a random password that is never shown, so nobody can log in as them. Rejected calling the model directly from the script, which could drift from what the API actually does.
+
+**Only runs whose input fingerprint matches the current test set are scored, grouped by provider and model.**
+A run made with an older prompt, schema or response text isn't comparable, so it is reported as ignored rather than mixed in. Rejected filtering by date, which silently breaks the moment anything changes.
+
+**Three separate questions with separate numbers: schema validity, agreement with the hand labels, and consistency across repeated runs.**
+A model can be consistent and wrong, or right on average but unstable; one combined score would hide which. Schema validity counts only answers the model actually gave (busy-server and provider errors are reported but excluded), as decided in step 10a.
+
+**Sentiment agreement is reported as accuracy and Cohen's kappa; topics as micro- and macro-F1 plus per-topic precision and recall.**
+Kappa corrects for chance, so a model that always guesses the most common stance doesn't look good; F1 suits topics because each response can have several. Macro-F1 counts a topic the model never uses as 0, so rare topics aren't hidden. Rejected accuracy alone.
+
+**`decision_signal`, `overall_sentiment` and `confidence` are measured for stability only (how often repeated runs give the same value), not for correctness.**
+There are no hand labels for them, and `decision_signal` is advisory; the question is whether officials would see a different recommendation just by clicking again. Rejected labeling a "correct" decision, which is a policy judgment, not a fact.
+
+**The script stops at the first provider error (bad key, quota) but keeps going after busy-server failures, and spaces calls 5 s apart by default.**
+A provider error would repeat on every call, while a busy server is temporary. The spacing keeps a run within free-tier per-minute limits. Results are written to `evaluation/results/` as Markdown and JSON and committed, so the numbers in the README can be traced to a run.
+
+**Timeouts (client timeout or HTTP 504) are recorded as transient, like a busy server, and the default `LLM_TIMEOUT_SECONDS` is 300.**
+The first live run lost a call to a 504 after 180 s on the free tier, though normal calls take 30–65 s; a timeout says nothing about the model, so it must not count as a model failure or stop the evaluation. The evaluation script tries a transient call once more after 30 s; officials' requests are not retried and get `503` "try again shortly", because a second slow try would keep them waiting minutes. Rejected adding 504 to the automatic busy-retry list, which could stack several multi-minute waits.
+
+**One stored evaluation run was reclassified when the timeout rule changed.**
+The first live attempt (a 504 after 180 s) had been recorded as `provider_error` under the old rule; it was relabeled `transient` by hand in the dev database so all stored runs follow one rule. It was excluded from the schema-validity rate under both labels, so no reported number changed. Rejected leaving mixed classifications in the data, which would make the report's error counts misleading.

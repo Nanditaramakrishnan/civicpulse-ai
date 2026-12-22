@@ -12,7 +12,7 @@ import pytest
 from google.genai import errors as genai_errors
 
 from config import get_settings
-from llm.base import LLMProviderError
+from llm.base import LLMProviderError, LLMTimeoutError
 from llm.factory import LLMConfigError, get_provider
 from llm.providers.anthropic_provider import DEFAULT_MODEL, FALLBACK_BETA, AnthropicProvider
 from llm.providers.fake import FakeProvider
@@ -72,6 +72,19 @@ def test_gemini_api_error_becomes_provider_error():
         provider.generate(**ARGS)
 
 
+@pytest.mark.parametrize(
+    "error",
+    [
+        genai_errors.APIError(504, {"error": {"message": "Deadline expired", "status": "DEADLINE_EXCEEDED"}}),
+        httpx.ReadTimeout("timed out"),
+    ],
+)
+def test_gemini_timeouts_become_timeout_errors(error):
+    provider, _ = gemini_with(error)
+    with pytest.raises(LLMTimeoutError, match="gemini"):
+        provider.generate(**ARGS)
+
+
 # --- Ollama -------------------------------------------------------------------
 
 
@@ -114,6 +127,12 @@ def test_ollama_errors_become_provider_errors(error, message):
         provider.generate(**ARGS)
 
 
+def test_ollama_timeout_becomes_timeout_error():
+    provider, _ = ollama_with(httpx.ReadTimeout("timed out"))
+    with pytest.raises(LLMTimeoutError, match="LLM_TIMEOUT_SECONDS"):
+        provider.generate(**ARGS)
+
+
 # --- Anthropic ----------------------------------------------------------------
 
 
@@ -146,6 +165,17 @@ def test_anthropic_api_error_becomes_provider_error():
     provider, _ = anthropic_with(error)
     with pytest.raises(LLMProviderError, match="anthropic"):
         provider.generate(**ARGS)
+
+
+def test_anthropic_timeouts_become_timeout_errors():
+    request = httpx.Request("POST", "https://api.anthropic.com")
+    for error in (
+        anthropic.APITimeoutError(request=request),
+        anthropic.APIStatusError("gateway timeout", response=httpx.Response(504, request=request), body=None),
+    ):
+        provider, _ = anthropic_with(error)
+        with pytest.raises(LLMTimeoutError, match="anthropic"):
+            provider.generate(**ARGS)
 
 
 # --- factory ------------------------------------------------------------------

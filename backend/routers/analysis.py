@@ -37,7 +37,7 @@ def _failure(rows: list[AnalysisReport]) -> HTTPException:
     if last.error_type is AnalysisErrorType.TRANSIENT:
         return HTTPException(
             status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail={"message": "The AI provider is busy. Please try again shortly.", "run_ids": run_ids},
+            detail={"message": "The AI provider is busy or too slow to respond. Please try again shortly.", "run_ids": run_ids},
             headers={"Retry-After": "60"},
         )
     if last.error_type is AnalysisErrorType.PROVIDER_ERROR:

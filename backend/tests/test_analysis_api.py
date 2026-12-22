@@ -6,7 +6,7 @@ import pytest
 from sqlalchemy import select
 
 from deps import get_llm_provider
-from llm.base import LLMProviderError
+from llm.base import LLMProviderError, LLMTimeoutError
 from llm.providers.fake import FakeProvider, build_fake_report
 from llm.retry import LLMTransientError, TransientRetry
 from main import app
@@ -193,6 +193,16 @@ def test_busy_provider_is_503_with_retry_after(client, db, gov_headers, survey, 
     assert [r["status"] for r in row.transient_retries] == [503, 503, 503]
     [run] = client.get(url(survey.id, "/runs"), headers=gov_headers).json()
     assert run["transient_retry_count"] == 3
+
+
+def test_timeout_is_503_recorded_as_transient_and_not_retried(client, db, gov_headers, survey, use_provider):
+    provider = FakeProvider(outputs=[LLMTimeoutError("gemini: 504 DEADLINE_EXCEEDED")])
+    use_provider(provider)
+    response = client.post(url(survey.id), headers=gov_headers)
+    assert response.status_code == 503 and response.headers["retry-after"] == "60"
+    assert len(provider.calls) == 1  # officials are not kept waiting for a second slow try
+    [row] = db.scalars(select(AnalysisReport)).all()
+    assert row.error_type is AnalysisErrorType.TRANSIENT and "504" in row.error
 
 
 def test_provider_error_is_502(client, gov_headers, survey, use_provider):
