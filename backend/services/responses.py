@@ -93,12 +93,11 @@ def withdraw_own_response(db: Session, survey_id: int, citizen: User) -> None:
     db.commit()
 
 
-def list_responses(db: Session, survey_id: int, *, limit: int, offset: int) -> list[Response]:
-    query = (
-        select(Response)
-        .where(Response.survey_id == survey_id)
-        .order_by(Response.submitted_at, Response.id)
-        .limit(limit)
-        .offset(offset)
-    )
+def list_responses(
+    db: Session, survey_id: int, *, limit: int, offset: int, only_ids: list[int] | None = None
+) -> list[Response]:
+    query = select(Response).where(Response.survey_id == survey_id)
+    if only_ids is not None:
+        query = query.where(Response.id.in_(only_ids))
+    query = query.order_by(Response.submitted_at, Response.id).limit(limit).offset(offset)
     return list(db.scalars(query))

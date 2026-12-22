@@ -1,7 +1,10 @@
 from fastapi import APIRouter, HTTPException, Query, status
+from fastapi import Response as HTTPResponse
 
 from deps import CitizenUser, DbSession, GovernmentUser
+from schemas.report import Sentiment, Topic
 from schemas.response import ResponseCreate, ResponseRead, ResponseUpdate
+from services import analytics as analytics_service
 from services import responses as response_service
 from services import surveys as survey_service
 
@@ -33,15 +36,36 @@ def list_responses(
     survey_id: int,
     user: GovernmentUser,
     db: DbSession,
+    http_response: HTTPResponse,
     limit: int = Query(100, ge=1, le=500),
     offset: int = Query(0, ge=0),
+    topic: Topic | None = Query(None, description="only responses the latest AI report labeled with this topic"),
+    sentiment: Sentiment | None = Query(None, description="only responses the latest AI report labeled with this sentiment"),
 ):
-    """Government only. Responses are returned without the author's identity."""
+    """Government only. Responses are returned without the author's identity.
+
+    With `topic` and/or `sentiment`, only responses matching the latest AI report's
+    labels are returned (409 if the survey hasn't been analysed). The headers
+    `X-Analysis-Report-Id` and `X-Analysis-Current` say which report was used and
+    whether responses changed since; responses added after it are never included.
+    """
     try:
-        survey_service.get_visible_survey(db, survey_id, user)
+        survey = survey_service.get_visible_survey(db, survey_id, user)
     except survey_service.SurveyNotFoundError:
         raise _NOT_FOUND
-    return response_service.list_responses(db, survey_id, limit=limit, offset=offset)
+    only_ids = None
+    if topic is not None or sentiment is not None:
+        try:
+            match = analytics_service.responses_matching(db, survey, topic=topic, sentiment=sentiment)
+        except analytics_service.NotAnalysedError:
+            raise HTTPException(
+                status.HTTP_409_CONFLICT,
+                detail="Filtering by topic or sentiment needs an analysis; this survey has not been analysed yet",
+            )
+        only_ids = match.response_ids
+        http_response.headers["X-Analysis-Report-Id"] = str(match.freshness.report_id)
+        http_response.headers["X-Analysis-Current"] = str(match.freshness.is_current).lower()
+    return response_service.list_responses(db, survey_id, limit=limit, offset=offset, only_ids=only_ids)
 
 
 @router.get("/me", response_model=ResponseRead)

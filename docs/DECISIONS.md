@@ -337,3 +337,26 @@ v2 was written after seeing results on the development surveys, so improvements 
 
 **The evaluation stops when the provider stays unavailable, and `--top-up` only makes the calls still missing.**
 The first v2 run hit the free tier's daily quota after one call, and the script kept retrying the remaining 11 calls as "busy" for 16 minutes. Now three surveys in a row ending transient stops the run (stored runs are kept, and nothing counts against the model). `--top-up` counts the successful runs already stored for the same provider, model, prompt version and input, so a resumed run doesn't overspend a small quota. Retry logs keep up to 1,500 characters of the provider's message, so quota details aren't cut off. Rejected telling a daily quota apart from a per-minute limit by parsing provider-specific error text, which is fragile.
+
+## Step 16 — Analytics (Phase D)
+
+**Two kinds of numbers, kept apart: participation facts from the database, and sentiment/topic numbers counted in code from the latest report's per-response labels.**
+Response counts and dates are exact, while AI labels are about 80% accurate (Phase E), so they carry the advisory notice and the report's provider, model and prompt version. Rejected showing the model's own summary counts, which could disagree with its labels.
+
+**Any government user can see analytics; citizens cannot (for now).**
+This matches who can run an analysis. Public results for citizens are a possible later feature. Rejected creator-only access, which would block colleagues working on the same decision.
+
+**A stale report is shown with a freshness flag, not hidden.**
+`is_current` is true only if the report's input fingerprint still matches today's responses, so additions, withdrawals and edits all count; responses have no edit timestamp, and the fingerprint catches edits that keep the same ids. The flag comes with counts of new and withdrawn responses, while participation numbers stay live. Rejected hiding stale numbers, which would leave officials with nothing between analyses.
+
+**The main breakdown is topic × sentiment.**
+"Cost is mentioned in 9 responses, 7 of them negative" says more than separate topic and sentiment totals. Responses can have several topics, so topic percentages don't add up to 100%; ties are ordered by the fixed topic list so results are stable.
+
+**Drill-down is a filter on the existing anonymous responses list (`?topic=&sentiment=`), based on the latest report.**
+Officials can already read every response, so this adds no identity information, just connects a number to the words behind it. Responses submitted after the report are never included, `X-Analysis-Current` warns when responses changed, and filtering a survey that hasn't been analysed returns `409`. Rejected a separate drill-down endpoint that would duplicate the list.
+
+**The overview's totals always cover every survey (or every survey of yours, with `mine=true`), while its per-survey rows are paginated.**
+A page of results must not change the headline numbers. Days are UTC, and every day between the first and last response appears in the daily series, zeros included, so charts have no gaps.
+
+**Deliberately left out: sentiment trends across analysis runs, per-citizen or demographic breakdowns, and "engagement" metrics such as response length.**
+Reports are reused when nothing changes, so runs reflect when someone clicked rather than how opinion moved; responses are anonymous to officials and no demographics are collected; and length-based metrics don't help a decision.

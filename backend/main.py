@@ -2,7 +2,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
 from config import get_settings
-from routers import analysis, auth, health, responses, surveys, users
+from routers import analysis, analytics, auth, health, responses, surveys, users
 
 settings = get_settings()
 
@@ -26,6 +26,7 @@ app.include_router(users.router)
 app.include_router(surveys.router)
 app.include_router(responses.router)
 app.include_router(analysis.router)
+app.include_router(analytics.router)
 
 
 @app.get("/")
