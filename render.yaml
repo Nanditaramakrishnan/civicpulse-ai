@@ -1,0 +1,44 @@
+# Render Blueprint for the API. Render reads this when you create a Blueprint from the repo.
+# Secrets marked `sync: false` are typed into the Render dashboard, never committed.
+services:
+  - type: web
+    name: civicpulse-api
+    runtime: python
+    plan: free
+    region: oregon # keep it next to the Neon database (AWS us-west-2)
+    rootDir: backend
+    buildCommand: pip install -r requirements.txt
+    # The free plan has no pre-deploy step, so migrations run on start. When the
+    # schema is already current this is a quick no-op.
+    startCommand: alembic upgrade head && uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /health
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.13.3
+      - key: APP_ENV
+        value: production
+      - key: LLM_PROVIDER
+        value: gemini
+      - key: LLM_MODEL
+        value: gemini-3.8-flash
+      - key: ANALYSIS_DAILY_LIMIT
+        value: "3"
+      - key: DB_SSLMODE
+        value: require
+      - key: DB_PORT
+        value: "5432"
+      - key: JWT_SECRET_KEY
+        generateValue: true
+      - key: DB_HOST
+        sync: false
+      - key: DB_NAME
+        sync: false
+      - key: DB_USER
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: GEMINI_API_KEY
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false

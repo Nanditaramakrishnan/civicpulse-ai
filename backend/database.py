@@ -4,18 +4,24 @@ from sqlalchemy import MetaData, create_engine
 from sqlalchemy.engine import URL
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 
-from config import get_settings
+from config import Settings, get_settings
 
 settings = get_settings()
 
-DATABASE_URL = URL.create(
-    drivername="postgresql+psycopg",
-    username=settings.db_user,
-    password=settings.db_password,
-    host=settings.db_host,
-    port=settings.db_port,
-    database=settings.db_name,
-)
+
+def build_database_url(s: Settings) -> URL:
+    return URL.create(
+        drivername="postgresql+psycopg",
+        username=s.db_user,
+        password=s.db_password,
+        host=s.db_host,
+        port=s.db_port,
+        database=s.db_name,
+        query={"sslmode": s.db_sslmode} if s.db_sslmode else {},
+    )
+
+
+DATABASE_URL = build_database_url(settings)
 
 # pool_pre_ping drops dead connections (e.g. after a managed DB restarts).
 engine = create_engine(DATABASE_URL, pool_pre_ping=True)

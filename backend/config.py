@@ -33,6 +33,8 @@ class Settings(BaseSettings):
     db_host: str = "localhost"
     db_port: int = 5432
     db_name: str
+    # Hosted databases such as Neon only accept SSL: set DB_SSLMODE=require there.
+    db_sslmode: Literal["disable", "prefer", "require", "verify-ca", "verify-full"] | None = None
 
     # Auth. SecretStr keeps the key out of logs/reprs.
     jwt_secret_key: SecretStr = Field(min_length=32)
