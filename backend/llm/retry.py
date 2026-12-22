@@ -61,7 +61,7 @@ def with_transient_retries(
             status = transient_status(exc)
             if status is None:
                 raise
-            message = str(exc)[:300]
+            message = str(exc)[:1500]  # long enough to keep the provider's quota details
             if attempt == policy.max_retries:
                 retries.append(TransientRetry(status=status, message=message, delay_ms=0))
                 raise LLMTransientError(

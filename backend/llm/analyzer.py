@@ -12,7 +12,7 @@ from collections.abc import Sequence
 from dataclasses import dataclass, field
 
 from llm.base import LLMOutput, LLMProvider, LLMProviderError, LLMTimeoutError
-from llm.prompt import PROMPT_VERSION, SYSTEM_PROMPT, ResponseInput, SurveyInput, build_user_prompt
+from llm.prompt import PROMPT_VERSION, SYSTEM_PROMPTS, ResponseInput, SurveyInput, build_user_prompt
 from llm.retry import LLMTransientError, TransientRetry
 from llm.schema import structured_output_schema
 from llm.validation import ReportValidationError, validate_report
@@ -67,13 +67,20 @@ def input_fingerprint(system: str, user: str, schema: dict) -> str:
 class PreparedAnalysis:
     """Everything sent to the model, built without calling it."""
 
+    prompt_version: str
+    system_prompt: str
     user_prompt: str
     response_ids: list[int]
     input_hash: str
 
 
-def prepare_analysis(survey: SurveyInput, responses: Sequence[ResponseInput]) -> PreparedAnalysis:
+def prepare_analysis(
+    survey: SurveyInput, responses: Sequence[ResponseInput], prompt_version: str = PROMPT_VERSION
+) -> PreparedAnalysis:
     """Validate the input and build the prompt and its fingerprint (no model call)."""
+    if prompt_version not in SYSTEM_PROMPTS:
+        raise ValueError(f"Unknown prompt version {prompt_version!r} (known: {', '.join(SYSTEM_PROMPTS)})")
+    system = SYSTEM_PROMPTS[prompt_version]
     if not responses:
         raise AnalysisInputError("There are no responses to analyse")
     if len(responses) > MAX_RESPONSES_PER_ANALYSIS:
@@ -84,9 +91,11 @@ def prepare_analysis(survey: SurveyInput, responses: Sequence[ResponseInput]) ->
     ordered = sorted(responses, key=lambda r: r.id)  # stable order -> stable fingerprint
     user = build_user_prompt(survey, ordered)
     return PreparedAnalysis(
+        prompt_version=prompt_version,
+        system_prompt=system,
         user_prompt=user,
         response_ids=[r.id for r in ordered],
-        input_hash=input_fingerprint(SYSTEM_PROMPT, user, REPORT_JSON_SCHEMA),
+        input_hash=input_fingerprint(system, user, REPORT_JSON_SCHEMA),
     )
 
 
@@ -110,7 +119,7 @@ def run_prepared(
     ids = prepared.response_ids
     result = AnalysisResult(
         provider=provider.name,
-        prompt_version=PROMPT_VERSION,
+        prompt_version=prepared.prompt_version,
         schema_version=SCHEMA_VERSION,
         input_hash=prepared.input_hash,
         response_ids=ids,
@@ -119,7 +128,7 @@ def run_prepared(
     for _ in range(max_attempts):
         started = time.perf_counter()
         try:
-            output = provider.generate(system=SYSTEM_PROMPT, user=user, json_schema=REPORT_JSON_SCHEMA)
+            output = provider.generate(system=prepared.system_prompt, user=user, json_schema=REPORT_JSON_SCHEMA)
         except LLMTransientError as exc:
             # Busy through every backoff retry (already logged in exc.retries).
             result.attempts.append(

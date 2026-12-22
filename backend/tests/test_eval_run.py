@@ -17,14 +17,17 @@ from evaluation.run_eval import (
     EvaluationAbortedError,
     SeededDataMismatchError,
     build_reports,
+    format_comparison,
     format_report,
     run_evaluation,
     seed_testset,
     write_reports,
 )
+from evaluation.check_labels import check_testset
 from evaluation.data import FakeProviderNotAllowedError
 from evaluation.testset import EvalRow, EvalSurveySpec, LabelsNotReadyError, load_testset
 from llm.base import LLMProviderError, LLMTimeoutError
+from llm.retry import LLMTransientError, TransientRetry
 from llm.providers.fake import FakeProvider, build_fake_report
 from models import AnalysisReport, User
 from models.enums import AnalysisErrorType, AnalysisPurpose, SurveyStatus, UserRole
@@ -38,11 +41,11 @@ class StandInModel(FakeProvider):
     name = "stand-in"
 
 
-def spec(key="parks", texts=("I support this, safer roads", "Against it, waste of money", "When does it start?")):
+def spec(key="parks", texts=("I support this, safer roads", "Against it, waste of money", "When does it start?"), split="dev"):
     labels = [Label("positive", frozenset({"safety"})), Label("negative", frozenset({"cost_and_budget"})),
               Label("neutral", frozenset({"other"}))]
     rows = [EvalRow(i, t, labels[(i - 1) % 3]) for i, t in enumerate(texts, start=1)]
-    return EvalSurveySpec(key, f"Test survey {key}", "A proposal.", None, rows)
+    return EvalSurveySpec(key, f"Test survey {key}", "A proposal.", None, rows, split)
 
 
 def eval_rows(db):
@@ -52,9 +55,14 @@ def eval_rows(db):
 # ---------------------------------------------------------------- loading
 
 
-def test_real_testset_loads_complete():
+def test_real_testset_loads_only_when_fully_labeled():
+    reports = check_testset()
+    if any(r.unlabeled for r in reports):
+        with pytest.raises(LabelsNotReadyError):  # e.g. a new held-out survey not labeled yet
+            load_testset()
+        return
     specs = load_testset()
-    assert [len(s.rows) for s in specs] == [15, 15, 15]
+    assert [len(s.rows) for s in specs] == [15, 15, 15, 15]
     assert all(row.gold.sentiment and row.gold.topics for s in specs for row in s.rows)
 
 
@@ -134,9 +142,10 @@ def test_timeout_is_retried_once_and_never_counts_against_the_model(db):
     assert sleeps == [30]
     assert [r.error_type for r in eval_rows(db)] == [AnalysisErrorType.TRANSIENT, None]
     [report] = build_reports(db, seeded)
-    assert (report.validity.valid, report.validity.invalid, report.validity.excluded_transient) == (1, 0, 1)
-    assert report.validity.rate == 1.0
-    assert report.usage.calls == 1  # the timed-out call's latency isn't the model's
+    dev = report.splits["dev"]
+    assert (dev.validity.valid, dev.validity.invalid, dev.validity.excluded_transient) == (1, 0, 1)
+    assert dev.validity.rate == 1.0
+    assert dev.usage.calls == 1  # the timed-out call's latency isn't the model's
 
 
 def test_transient_retry_gives_up_after_the_limit(db):
@@ -164,12 +173,13 @@ def test_report_scores_current_runs_only(db, tmp_path):
     db.commit()
 
     [report] = build_reports(db, seeded)
-    assert (report.provider, report.model) == ("stand-in", "fake-keyword-v1")
+    assert (report.provider, report.model, report.prompt_version) == ("stand-in", "fake-keyword-v1", "v1")
     assert report.stale_runs_ignored == 1
-    assert (report.validity.valid, report.validity.invalid) == (2, 2)
-    assert report.validity.rate == 0.5
+    dev = report.splits["dev"]
+    assert (dev.validity.valid, dev.validity.invalid) == (2, 2)
+    assert dev.validity.rate == 0.5
 
-    [survey] = report.surveys
+    [survey] = dev.surveys
     assert survey.successful_runs == 2
     # The keyword model is deterministic: perfectly consistent, whatever its accuracy.
     assert survey.consistency.sentiment_unanimous == 1.0
@@ -180,9 +190,82 @@ def test_report_scores_current_runs_only(db, tmp_path):
     text = format_report(report)
     assert "Schema validity" in text and "advisory" in text and "Cohen's kappa" in text
     paths = write_reports([report], tmp_path)
-    assert sorted(p.name for p in paths) == ["stand-in__fake-keyword-v1.json", "stand-in__fake-keyword-v1.md"]
-    assert json.loads(paths[1].read_text())["validity"]["rate"] == 0.5
+    assert sorted(p.name for p in paths) == [
+        "comparison.md", "stand-in__fake-keyword-v1__v1.json", "stand-in__fake-keyword-v1__v1.md"
+    ]
+    assert json.loads(paths[1].read_text())["splits"]["dev"]["validity"]["rate"] == 0.5
 
 
 def test_no_runs_no_reports(db):
     assert build_reports(db, seed_testset(db, [spec()])) == []
+
+
+def test_prompt_versions_are_reported_separately_and_heldout_never_mixed_with_dev(db):
+    seeded = seed_testset(db, [spec("a"), spec("b", split="heldout")])
+    quiet = dict(log=lambda _: None)
+    run_evaluation(db, seeded, StandInModel(), runs=2, prompt_version="v1", **quiet)
+    run_evaluation(db, seeded[1:], StandInModel(), runs=1, prompt_version="v2", **quiet)
+
+    assert sorted(r.prompt_version for r in eval_rows(db)) == ["v1"] * 4 + ["v2"]
+    v1, v2 = build_reports(db, seeded)
+    assert (v1.prompt_version, v2.prompt_version) == ("v1", "v2")
+    assert sorted(v1.splits) == ["dev", "heldout"] and list(v2.splits) == ["heldout"]
+    assert [s.key for s in v1.splits["dev"].surveys] == ["a"]
+    assert [s.key for s in v1.splits["heldout"].surveys] == ["b"]
+    assert v1.splits["heldout"].agreement.pairs == 6  # 2 runs x 3 responses; dev rows not included
+
+    dev_table, heldout_table = format_comparison([v1, v2]).split("## Held-out")
+    assert "| v2 |" in heldout_table and "| v2 |" not in dev_table
+
+
+def test_v2_prompt_is_actually_sent_and_fingerprinted(db):
+    from llm.prompt import SYSTEM_PROMPTS
+
+    seeded = seed_testset(db, [spec()])
+    model = StandInModel()
+    run_evaluation(db, seeded, model, runs=1, prompt_version="v2", log=lambda _: None)
+    run_evaluation(db, seeded, model, runs=1, prompt_version="v1", log=lambda _: None)
+    assert [c["system"] for c in model.calls] == [SYSTEM_PROMPTS["v2"], SYSTEM_PROMPTS["v1"]]
+    v2_row, v1_row = sorted(eval_rows(db), key=lambda r: r.id)
+    assert (v2_row.prompt_version, v1_row.prompt_version) == ("v2", "v1")
+    assert v2_row.input_hash != v1_row.input_hash
+
+
+def test_unknown_prompt_version_is_refused(db):
+    seeded = seed_testset(db, [spec()])
+    with pytest.raises(ValueError, match="Unknown prompt version"):
+        run_evaluation(db, seeded, StandInModel(), runs=1, prompt_version="v9", log=lambda _: None)
+
+
+def test_stops_when_the_provider_stays_unavailable(db):
+    seeded = seed_testset(db, [spec("a"), spec("b"), spec("c"), spec("d")])
+    quota = LLMTransientError("gemini: provider busy (HTTP 429): quota exceeded", [TransientRetry(429, "quota", 0)])
+    model = StandInModel(outputs=[quota] * 20)
+    with pytest.raises(EvaluationAbortedError, match="3 surveys in a row"):
+        run_evaluation(db, seeded, model, runs=3, sleep=lambda _: None, log=lambda _: None)
+    assert len(model.calls) == 6  # 3 surveys x (call + one retry), then it stops
+
+
+def test_unavailable_streak_resets_after_a_success(db):
+    seeded = seed_testset(db, [spec("a"), spec("b"), spec("c")])
+    busy = LLMTransientError("busy", [TransientRetry(503, "busy", 0)])
+    texts = {s.survey_id: [(rid, row.text) for rid, row in s.rows_by_response_id.items()] for s in seeded}
+    # each round: a busy twice, b busy twice (2 unavailable in a row), then c succeeds and resets the streak
+    ok_c = json.dumps(build_fake_report(texts[seeded[2].survey_id]))
+    model = StandInModel(outputs=[busy, busy, busy, busy, ok_c, busy, busy, busy, busy, ok_c])
+    run_evaluation(db, seeded, model, runs=2, sleep=lambda _: None, log=lambda _: None)
+    assert len(model.calls) == 10  # never 3 unavailable surveys in a row, so it never stops
+
+
+def test_top_up_only_makes_the_missing_runs(db):
+    seeded = seed_testset(db, [spec("a"), spec("b")])
+    quiet = dict(sleep=lambda _: None, log=lambda _: None)
+    run_evaluation(db, seeded[:1], StandInModel(), runs=1, **quiet)  # "a" already has 1 successful run
+    run_evaluation(db, seeded, StandInModel(), runs=1, prompt_version="v2", **quiet)  # other prompt: doesn't count
+
+    model = StandInModel()
+    run_evaluation(db, seeded, model, runs=3, top_up=True, **quiet)
+    assert len(model.calls) == 2 + 3  # a needs 2 more, b needs 3
+    model = StandInModel()
+    run_evaluation(db, seeded, model, runs=3, top_up=True, **quiet)
+    assert model.calls == []  # already complete

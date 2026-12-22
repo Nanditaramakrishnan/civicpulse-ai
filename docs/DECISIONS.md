@@ -320,3 +320,20 @@ The first live run lost a call to a 504 after 180 s on the free tier, though nor
 
 **One stored evaluation run was reclassified when the timeout rule changed.**
 The first live attempt (a 504 after 180 s) had been recorded as `provider_error` under the old rule; it was relabeled `transient` by hand in the dev database so all stored runs follow one rule. It was excluded from the schema-validity rate under both labels, so no reported number changed. Rejected leaving mixed classifications in the data, which would make the report's error counts misleading.
+
+## Step 15 — Prompt v2 and a held-out survey
+
+**Prompt v2 states the labeling guide's general rules (mixed vs negative, neutral vs negative, only topics the response discusses) and nothing tuned to individual test responses.**
+The v1 evaluation showed systematic errors in exactly these areas, but rules written around specific responses would score well on those responses without improving anything else. A draft rule naming specific topics was dropped for the same reason, even though it came from aggregate per-topic scores. Rejected adding few-shot examples drawn from the test set.
+
+**Only the system prompt changes between v1 and v2; the schema and its field descriptions stay the same.**
+With one variable changed, any difference in the results can be attributed to the prompt. Prompt texts are kept side by side in a registry and never edited once used, and each version's text is part of the input fingerprint, so every stored run records exactly which prompt produced it.
+
+**Officials' analyses stay on v1 until the evaluation results are in.**
+Switching the live prompt is a separate decision made on evidence. Rejected switching to v2 as soon as it was written.
+
+**A new held-out survey (per-bag rubbish fee, 15 responses) is reported separately from the three development surveys.**
+v2 was written after seeing results on the development surveys, so improvements there may not generalise; the held-out survey was written before v2 and never used to revise it, so it is the fairer test. It follows the same rules as step 13: human labels only, no hints, and no analysis until it is labeled (the evaluation script refuses to run while any row is unlabeled). Rejected pooling all four surveys, which would hide overfitting.
+
+**The evaluation stops when the provider stays unavailable, and `--top-up` only makes the calls still missing.**
+The first v2 run hit the free tier's daily quota after one call, and the script kept retrying the remaining 11 calls as "busy" for 16 minutes. Now three surveys in a row ending transient stops the run (stored runs are kept, and nothing counts against the model). `--top-up` counts the successful runs already stored for the same provider, model, prompt version and input, so a resumed run doesn't overspend a small quota. Retry logs keep up to 1,500 characters of the provider's message, so quota details aren't cut off. Rejected telling a daily quota apart from a per-minute limit by parsing provider-specific error text, which is fragile.

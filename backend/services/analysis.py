@@ -62,7 +62,9 @@ def _to_row(result: AnalysisResult, attempt: AnalysisAttempt, survey_id: int, us
     )
 
 
-def find_reusable_report(db: Session, input_hash: str, provider: LLMProvider) -> AnalysisReport | None:
+def find_reusable_report(
+    db: Session, input_hash: str, provider: LLMProvider, prompt_version: str = PROMPT_VERSION
+) -> AnalysisReport | None:
     """A previous successful API report for byte-identical input from the same provider and model."""
     return db.scalar(
         select(AnalysisReport)
@@ -70,7 +72,7 @@ def find_reusable_report(db: Session, input_hash: str, provider: LLMProvider) ->
             AnalysisReport.input_hash == input_hash,
             AnalysisReport.provider == provider.name,
             AnalysisReport.model == provider.model,
-            AnalysisReport.prompt_version == PROMPT_VERSION,
+            AnalysisReport.prompt_version == prompt_version,
             AnalysisReport.schema_version == SCHEMA_VERSION,
             AnalysisReport.purpose == AnalysisPurpose.API,
             AnalysisReport.status == AnalysisStatus.SUCCEEDED,
@@ -102,7 +104,7 @@ def check_daily_limit(db: Session, limit: int | None, now: datetime | None = Non
         raise DailyLimitReachedError(limit, _start_of_utc_day(now) + timedelta(days=1))
 
 
-def prepare_survey_analysis(db: Session, survey: Survey) -> PreparedAnalysis:
+def prepare_survey_analysis(db: Session, survey: Survey, prompt_version: str = PROMPT_VERSION) -> PreparedAnalysis:
     """The exact model input for the survey's current responses (no model call)."""
     responses = db.scalars(
         select(Response).where(Response.survey_id == survey.id).order_by(Response.id)
@@ -110,6 +112,7 @@ def prepare_survey_analysis(db: Session, survey: Survey) -> PreparedAnalysis:
     return prepare_analysis(
         SurveyInput(survey.title, survey.description, survey.policy_context),
         [ResponseInput(r.id, r.response_text) for r in responses],
+        prompt_version,
     )
 
 
@@ -121,6 +124,7 @@ def analyze_survey(
     *,
     purpose: AnalysisPurpose = AnalysisPurpose.API,
     daily_limit: int | None = None,
+    prompt_version: str = PROMPT_VERSION,
 ) -> AnalysisOutcome:
     """Analyse a survey's current responses and store every attempt.
 
@@ -139,10 +143,10 @@ def analyze_survey(
     if survey.status is SurveyStatus.DRAFT:
         raise SurveyNotAnalysableError("Draft surveys have no responses to analyse")
 
-    prepared = prepare_survey_analysis(db, survey)  # raises AnalysisInputError
+    prepared = prepare_survey_analysis(db, survey, prompt_version)  # raises AnalysisInputError
 
     if purpose is AnalysisPurpose.API:
-        reusable = find_reusable_report(db, prepared.input_hash, provider)
+        reusable = find_reusable_report(db, prepared.input_hash, provider, prepared.prompt_version)
         if reusable is not None:
             db.commit()
             return AnalysisOutcome(rows=[reusable], reused=True)

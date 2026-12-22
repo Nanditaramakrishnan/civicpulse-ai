@@ -82,7 +82,7 @@ def test_exit_codes(tmp_path, capsys):
 
 
 def test_real_testset_is_well_formed():
-    """The shipped CSVs parse cleanly: 3 files, 15 rows each (labels may be empty)."""
+    """The shipped CSVs parse cleanly: 4 files, 15 rows each (labels may be empty)."""
     reports = check_testset()
-    assert [r.rows for r in reports] == [15, 15, 15]
+    assert [r.rows for r in reports] == [15, 15, 15, 15]
     assert all(not r.errors for r in reports), [r.errors for r in reports]

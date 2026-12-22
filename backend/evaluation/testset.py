@@ -9,6 +9,11 @@ from evaluation.check_labels import TESTSET_DIR, _parse_topics, check_testset
 from evaluation.metrics import Label
 
 
+# dev = used while revising the prompt; heldout = never used for that, so it shows
+# whether a prompt change generalises beyond the surveys it was revised on.
+SPLITS = ("dev", "heldout")
+
+
 class LabelsNotReadyError(RuntimeError):
     pass
 
@@ -27,6 +32,7 @@ class EvalSurveySpec:
     description: str
     policy_context: str | None
     rows: list[EvalRow]
+    split: str = "dev"
 
 
 def load_testset(directory: Path = TESTSET_DIR) -> list[EvalSurveySpec]:
@@ -57,6 +63,9 @@ def load_testset(directory: Path = TESTSET_DIR) -> list[EvalSurveySpec]:
         # Stored responses are matched back to rows by text, so texts must be unique.
         if len({r.text for r in rows}) != len(rows):
             raise LabelsNotReadyError(f"{path.name}: two rows have the same response_text")
+        split = entry.get("split", "dev")
+        if split not in SPLITS:
+            raise LabelsNotReadyError(f"{path.name}: split must be one of {SPLITS}, not {split!r}")
         specs.append(
             EvalSurveySpec(
                 key=path.stem,
@@ -64,6 +73,7 @@ def load_testset(directory: Path = TESTSET_DIR) -> list[EvalSurveySpec]:
                 description=entry["description"],
                 policy_context=entry.get("policy_context"),
                 rows=rows,
+                split=split,
             )
         )
     return specs
