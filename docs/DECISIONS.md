@@ -360,3 +360,8 @@ A page of results must not change the headline numbers. Days are UTC, and every 
 
 **Deliberately left out: sentiment trends across analysis runs, per-citizen or demographic breakdowns, and "engagement" metrics such as response length.**
 Reports are reused when nothing changes, so runs reflect when someone clicked rather than how opinion moved; responses are anonymous to officials and no demographics are collected; and length-based metrics don't help a decision.
+
+## Step 17: Demo account (Phase F)
+
+**The public demo login is a read-only government account (`users.is_demo`), enforced in the one dependency every logged-in endpoint uses.**
+The demo credentials are shown on the website, so anyone could otherwise change the password, delete surveys or use up the AI quota. Any non-GET request from a demo account gets `403`, and a test walks every write route in the API schema, so endpoints added later are covered automatically. Rejected resetting the demo data every night, which needs a scheduler and still leaves the demo broken until the next reset.

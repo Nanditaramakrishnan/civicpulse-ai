@@ -21,12 +21,15 @@ def get_user_by_email(db: Session, email: str) -> User | None:
     return db.scalar(select(User).where(User.email == email.lower()))
 
 
-def create_user(db: Session, *, name: str, email: str, password: str, role: UserRole) -> User:
+def create_user(
+    db: Session, *, name: str, email: str, password: str, role: UserRole, is_demo: bool = False
+) -> User:
     user = User(
         name=name,
         email=email.lower(),
         password_hash=hash_password(password),
         role=role,
+        is_demo=is_demo,
     )
     db.add(user)
     try:

@@ -3,7 +3,7 @@ from __future__ import annotations
 from datetime import datetime
 from typing import TYPE_CHECKING
 
-from sqlalchemy import DateTime, Enum, String, func
+from sqlalchemy import Boolean, DateTime, Enum, String, false, func
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
 from database import Base
@@ -39,6 +39,9 @@ class User(Base):
         ),
         nullable=False,
     )
+    # Shared public demo account: may read everything a government user can,
+    # but every write is refused (see deps.get_current_user).
+    is_demo: Mapped[bool] = mapped_column(Boolean, server_default=false(), nullable=False)
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

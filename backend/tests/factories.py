@@ -17,8 +17,9 @@ def make_user(
     role: UserRole = UserRole.CITIZEN,
     name: str = "Test User",
     password: str = DEFAULT_PASSWORD,
+    is_demo: bool = False,
 ) -> User:
-    return user_service.create_user(db, name=name, email=email, password=password, role=role)
+    return user_service.create_user(db, name=name, email=email, password=password, role=role, is_demo=is_demo)
 
 
 def login(client: TestClient, email: str, password: str = DEFAULT_PASSWORD) -> dict[str, str]:

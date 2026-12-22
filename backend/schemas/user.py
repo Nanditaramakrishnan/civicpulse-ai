@@ -58,4 +58,5 @@ class UserRead(BaseModel):
     name: str
     email: EmailStr
     role: UserRole
+    is_demo: bool
     created_at: datetime

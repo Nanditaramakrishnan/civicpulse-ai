@@ -4,7 +4,7 @@ from collections.abc import Callable
 from typing import Annotated
 
 import jwt
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Request, status
 from fastapi.security import OAuth2PasswordBearer
 from sqlalchemy.orm import Session
 
@@ -28,7 +28,11 @@ _credentials_error = HTTPException(
 )
 
 
-def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: DbSession) -> User:
+# Methods that never change data. Anything else from a demo account is refused.
+READ_ONLY_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+
+
+def get_current_user(request: Request, token: Annotated[str, Depends(oauth2_scheme)], db: DbSession) -> User:
     try:
         user_id = decode_access_token(token)
     except jwt.InvalidTokenError:
@@ -36,6 +40,11 @@ def get_current_user(token: Annotated[str, Depends(oauth2_scheme)], db: DbSessio
     user = db.get(User, user_id)
     if user is None:  # account deleted after the token was issued
         raise _credentials_error
+    # The demo credentials are public, so the demo account is read-only. Checked
+    # here, in the one dependency every authenticated endpoint uses, so new
+    # endpoints are covered without remembering to add a check.
+    if user.is_demo and request.method not in READ_ONLY_METHODS:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="The demo account is read-only")
     return user
 
 
