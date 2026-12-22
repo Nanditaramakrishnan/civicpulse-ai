@@ -5,7 +5,9 @@ import Layout from "./components/Layout";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
+import Overview from "./pages/Overview";
 import Placeholder from "./pages/Placeholder";
+import SurveyDetail from "./pages/SurveyDetail";
 
 export default function App() {
   return (
@@ -18,7 +20,15 @@ export default function App() {
           path="overview"
           element={
             <RequireOfficial>
-              <Placeholder title="Overview" />
+              <Overview />
+            </RequireOfficial>
+          }
+        />
+        <Route
+          path="surveys/:id"
+          element={
+            <RequireOfficial>
+              <SurveyDetail />
             </RequireOfficial>
           }
         />

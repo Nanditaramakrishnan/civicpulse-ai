@@ -9,7 +9,7 @@ import { useSlowHint, WAKING_UP } from "../useSlowHint";
 const STEPS = [
   {
     title: "Exact numbers from the database",
-    body: "Response counts and daily participation come straight from PostgreSQL. No AI is involved, so they are always correct.",
+    body: "Response counts and daily participation come straight from PostgreSQL. No AI is involved, so they are always exact.",
   },
   {
     title: "AI labels, counted in code",
@@ -88,7 +88,7 @@ export default function Home() {
       <section className="stack">
         <h2>Under the hood</h2>
         <ul className="tags">
-          {["FastAPI", "PostgreSQL", "SQLAlchemy", "Alembic", "JWT auth", "Structured LLM output", "pytest", "React", "TypeScript"].map(
+          {["FastAPI", "PostgreSQL", "SQLAlchemy", "Alembic", "JWT auth", "Gemini", "Structured LLM output", "pytest", "React", "TypeScript"].map(
             (t) => (
               <li key={t}>{t}</li>
             ),

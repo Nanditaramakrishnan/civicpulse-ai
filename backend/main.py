@@ -18,6 +18,8 @@ app.add_middleware(
     allow_credentials=False,  # auth uses Bearer tokens, not cookies
     allow_methods=["*"],
     allow_headers=["*"],
+    # Browsers hide non-standard response headers from JavaScript unless listed here.
+    expose_headers=["X-Analysis-Report-Id", "X-Analysis-Current", "Retry-After"],
 )
 
 app.include_router(health.router)

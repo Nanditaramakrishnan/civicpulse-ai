@@ -24,3 +24,9 @@ def test_cors_allows_vite_dev_origin(client):
 def test_cors_rejects_unknown_origin(client):
     response = client.get("/health", headers={"Origin": "https://evil.example"})
     assert "access-control-allow-origin" not in response.headers
+
+
+def test_cors_exposes_analysis_headers_to_the_browser(client):
+    response = client.get("/health", headers={"Origin": "http://localhost:5173"})
+    exposed = {h.strip().lower() for h in response.headers["access-control-expose-headers"].split(",")}
+    assert {"x-analysis-report-id", "x-analysis-current", "retry-after"} <= exposed

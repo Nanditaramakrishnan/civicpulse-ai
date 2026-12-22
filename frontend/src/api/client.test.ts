@@ -72,3 +72,26 @@ describe("detailMessage", () => {
     expect(detailMessage(null, "fallback")).toBe("fallback");
   });
 });
+
+describe("api.responses", () => {
+  it("sends only the filters that are set", async () => {
+    fetchMock.mockImplementation(async () => reply(200, []));
+    await api.responses(3, { topic: "housing" });
+    await api.responses(3);
+    const urls = fetchMock.mock.calls.map(([url]) => String(url));
+    expect(urls[0]).toMatch(/\/surveys\/3\/responses\?topic=housing&limit=100&offset=0$/);
+    expect(urls[1]).toMatch(/\/surveys\/3\/responses\?limit=100&offset=0$/);
+  });
+});
+
+describe("api.latestAnalysis", () => {
+  it("returns null for a survey that hasn't been analysed", async () => {
+    fetchMock.mockResolvedValueOnce(reply(404, { detail: "This survey has not been analysed yet" }));
+    expect(await api.latestAnalysis(3)).toBeNull();
+  });
+
+  it("still throws other errors", async () => {
+    fetchMock.mockResolvedValueOnce(reply(500, { detail: "boom" }));
+    await expect(api.latestAnalysis(3)).rejects.toMatchObject({ status: 500 });
+  });
+});

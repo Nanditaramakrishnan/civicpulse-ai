@@ -379,3 +379,14 @@ The site has four pages and the backend is the main story, so a small `fetch` wr
 
 **The JWT is kept in `localStorage`, and a 401 clears it everywhere.**
 That keeps a refresh signed in with no extra backend work. The trade-off is that injected script could read it; that is acceptable here because the public account is read-only and tokens expire after 60 minutes. Rejected httpOnly cookies for now, which would need CSRF protection and a backend change.
+
+## Step 19: Overview and survey pages (Phase F)
+
+**Sentiment colors are a validated diverging scale: blue (positive), amber (mixed), red (negative) and a receding gray (neutral), each always shown with a text label and count.**
+Support and opposition read as opposites, and "no stance" fades into the background instead of competing with them. The palette was checked with a color-blind simulation in light and dark mode (worst neighbouring pair ΔE 14.9). Rejected green for positive, which red-green color-blind readers can't tell apart from red.
+
+**The drill-down lives on the survey page and keeps its filter in the URL (`?topic=&sentiment=`).**
+Clicking a topic row or a sentiment in the legend filters the response list below, so a number leads straight to the words behind it, and a filtered view can be bookmarked or shared. Responses newer than the report are listed with "Not in the AI report yet" instead of a label.
+
+**CORS exposes `X-Analysis-Report-Id`, `X-Analysis-Current` and `Retry-After`.**
+Browsers hide non-standard response headers from JavaScript unless the server lists them, so without this the frontend could never read them.

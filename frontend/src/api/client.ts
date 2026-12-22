@@ -4,7 +4,17 @@
  */
 import type { components } from "./schema";
 
-export type UserRead = components["schemas"]["UserRead"];
+type Schemas = components["schemas"];
+export type UserRead = Schemas["UserRead"];
+export type SurveyRead = Schemas["SurveyRead"];
+export type OverviewRead = Schemas["OverviewRead"];
+export type SurveySummaryRead = Schemas["SurveySummaryRead"];
+export type SurveyAnalyticsRead = Schemas["SurveyAnalyticsRead"];
+export type AnalysisRead = Schemas["AnalysisRead"];
+export type ResponseRead = Schemas["ResponseRead"];
+export type Sentiment = Schemas["Sentiment"];
+export type Topic = Schemas["Topic"];
+export type DecisionSignal = Schemas["DecisionSignal"];
 
 export const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 
@@ -95,6 +105,34 @@ export async function logIn(email: string, password: string): Promise<void> {
   setToken(access_token);
 }
 
+export interface ResponseFilter {
+  topic?: Topic;
+  sentiment?: Sentiment;
+}
+
+function query(params: Record<string, string | number | undefined>): string {
+  const search = new URLSearchParams();
+  for (const [key, value] of Object.entries(params)) {
+    if (value !== undefined) search.set(key, String(value));
+  }
+  const text = search.toString();
+  return text ? `?${text}` : "";
+}
+
 export const api = {
   me: () => request<UserRead>("/users/me"),
+  overview: (limit = 50, offset = 0) => request<OverviewRead>(`/analytics/overview${query({ limit, offset })}`),
+  survey: (id: number) => request<SurveyRead>(`/surveys/${id}`),
+  surveyAnalytics: (id: number) => request<SurveyAnalyticsRead>(`/surveys/${id}/analytics`),
+  /** The latest report, or null if the survey hasn't been analysed. */
+  latestAnalysis: async (id: number): Promise<AnalysisRead | null> => {
+    try {
+      return await request<AnalysisRead>(`/surveys/${id}/analysis`);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) return null;
+      throw e;
+    }
+  },
+  responses: (id: number, filter: ResponseFilter = {}, limit = 100, offset = 0) =>
+    request<ResponseRead[]>(`/surveys/${id}/responses${query({ ...filter, limit, offset })}`),
 };
