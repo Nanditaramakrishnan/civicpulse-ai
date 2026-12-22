@@ -1,0 +1,2706 @@
+{
+  "components": {
+    "schemas": {
+      "AILabelStatsRead": {
+        "description": "Counted in code from the latest report's per-response labels.",
+        "properties": {
+          "advisory_notice": {
+            "default": "AI-generated analysis to support, not replace, human decisions. decision_signal is advisory only. Sentiment counts are computed from the per-response labels.",
+            "title": "Advisory Notice",
+            "type": "string"
+          },
+          "confidence": {
+            "title": "Confidence",
+            "type": "string"
+          },
+          "decision_signal": {
+            "description": "ADVISORY ONLY",
+            "title": "Decision Signal",
+            "type": "string"
+          },
+          "labeled_responses": {
+            "title": "Labeled Responses",
+            "type": "integer"
+          },
+          "overall_sentiment": {
+            "title": "Overall Sentiment",
+            "type": "string"
+          },
+          "sentiment": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/SentimentShareRead"
+            },
+            "title": "Sentiment",
+            "type": "object"
+          },
+          "topics": {
+            "items": {
+              "$ref": "#/components/schemas/TopicStatsRead"
+            },
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "labeled_responses",
+          "sentiment",
+          "topics",
+          "overall_sentiment",
+          "decision_signal",
+          "confidence"
+        ],
+        "title": "AILabelStatsRead",
+        "type": "object"
+      },
+      "AnalysisErrorType": {
+        "description": "Why a run failed. Only INVALID_OUTPUT (and REFUSAL) reflect the model itself.",
+        "enum": [
+          "invalid_output",
+          "refusal",
+          "transient",
+          "provider_error"
+        ],
+        "title": "AnalysisErrorType",
+        "type": "string"
+      },
+      "AnalysisRead": {
+        "description": "A successful analysis as shown to officials.",
+        "properties": {
+          "advisory_notice": {
+            "default": "AI-generated analysis to support, not replace, human decisions. decision_signal is advisory only. Sentiment counts are computed from the per-response labels.",
+            "title": "Advisory Notice",
+            "type": "string"
+          },
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "prompt_version": {
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "report": {
+            "$ref": "#/components/schemas/DecisionReport"
+          },
+          "response_count": {
+            "title": "Response Count",
+            "type": "integer"
+          },
+          "reused": {
+            "default": false,
+            "title": "Reused",
+            "type": "boolean"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "sentiment_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Sentiment Counts",
+            "type": "object"
+          },
+          "survey_id": {
+            "title": "Survey Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "survey_id",
+          "created_at",
+          "provider",
+          "model",
+          "prompt_version",
+          "schema_version",
+          "response_count",
+          "sentiment_counts",
+          "report"
+        ],
+        "title": "AnalysisRead",
+        "type": "object"
+      },
+      "AnalysisRunRead": {
+        "description": "Metadata for one analysis attempt, successful or not.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "error": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Error"
+          },
+          "error_type": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AnalysisErrorType"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Input Tokens"
+          },
+          "latency_ms": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Latency Ms"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "output_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Output Tokens"
+          },
+          "prompt_version": {
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "response_count": {
+            "title": "Response Count",
+            "type": "integer"
+          },
+          "schema_version": {
+            "title": "Schema Version",
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/AnalysisStatus"
+          },
+          "transient_retry_count": {
+            "title": "Transient Retry Count",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "status",
+          "error_type",
+          "error",
+          "provider",
+          "model",
+          "prompt_version",
+          "schema_version",
+          "response_count",
+          "input_tokens",
+          "output_tokens",
+          "latency_ms",
+          "transient_retry_count"
+        ],
+        "title": "AnalysisRunRead",
+        "type": "object"
+      },
+      "AnalysisStatus": {
+        "enum": [
+          "succeeded",
+          "failed"
+        ],
+        "title": "AnalysisStatus",
+        "type": "string"
+      },
+      "Body_login_auth_login_post": {
+        "properties": {
+          "client_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Client Id"
+          },
+          "client_secret": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "format": "password",
+            "title": "Client Secret"
+          },
+          "grant_type": {
+            "anyOf": [
+              {
+                "pattern": "^password$",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grant Type"
+          },
+          "password": {
+            "format": "password",
+            "title": "Password",
+            "type": "string"
+          },
+          "scope": {
+            "default": "",
+            "title": "Scope",
+            "type": "string"
+          },
+          "username": {
+            "title": "Username",
+            "type": "string"
+          }
+        },
+        "required": [
+          "username",
+          "password"
+        ],
+        "title": "Body_login_auth_login_post",
+        "type": "object"
+      },
+      "Concern": {
+        "additionalProperties": false,
+        "properties": {
+          "concern": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Concern",
+            "type": "string"
+          },
+          "supporting_response_ids": {
+            "description": "ids of the responses that support this point",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Supporting Response Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "concern",
+          "supporting_response_ids"
+        ],
+        "title": "Concern",
+        "type": "object"
+      },
+      "Confidence": {
+        "enum": [
+          "low",
+          "medium",
+          "high"
+        ],
+        "title": "Confidence",
+        "type": "string"
+      },
+      "DailyCountRead": {
+        "properties": {
+          "date": {
+            "format": "date",
+            "title": "Date",
+            "type": "string"
+          },
+          "responses": {
+            "title": "Responses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "date",
+          "responses"
+        ],
+        "title": "DailyCountRead",
+        "type": "object"
+      },
+      "DecisionReport": {
+        "additionalProperties": false,
+        "properties": {
+          "concerns": {
+            "items": {
+              "$ref": "#/components/schemas/Concern"
+            },
+            "maxItems": 10,
+            "title": "Concerns",
+            "type": "array"
+          },
+          "confidence": {
+            "$ref": "#/components/schemas/Confidence"
+          },
+          "decision_rationale": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Decision Rationale",
+            "type": "string"
+          },
+          "decision_signal": {
+            "$ref": "#/components/schemas/DecisionSignal",
+            "description": "ADVISORY ONLY, never a decision: what the feedback as a whole suggests. Use insufficient_feedback when there are too few or too unclear responses."
+          },
+          "key_themes": {
+            "items": {
+              "$ref": "#/components/schemas/Theme"
+            },
+            "maxItems": 8,
+            "minItems": 1,
+            "title": "Key Themes",
+            "type": "array"
+          },
+          "limitations": {
+            "items": {
+              "maxLength": 1000,
+              "minLength": 1,
+              "type": "string"
+            },
+            "maxItems": 5,
+            "title": "Limitations",
+            "type": "array"
+          },
+          "overall_sentiment": {
+            "$ref": "#/components/schemas/Sentiment",
+            "description": "The respondent's stance toward the proposal, NOT their general mood or tone. positive = supports it (including support with minor suggestions); negative = opposes it; mixed = both real support and real opposition, or support only on a substantial condition; neutral = no stance (questions, requests for information, off-topic). A complaint only about the process, with no stated view on the proposal itself, is neutral (topic process_and_trust); if it also states a view on the proposal, label that view."
+          },
+          "recommendations": {
+            "items": {
+              "$ref": "#/components/schemas/Recommendation"
+            },
+            "maxItems": 8,
+            "title": "Recommendations",
+            "type": "array"
+          },
+          "response_labels": {
+            "description": "exactly one label for every response provided, by response_id",
+            "items": {
+              "$ref": "#/components/schemas/ResponseLabel"
+            },
+            "title": "Response Labels",
+            "type": "array"
+          },
+          "summary": {
+            "maxLength": 2000,
+            "minLength": 1,
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "summary",
+          "overall_sentiment",
+          "decision_signal",
+          "decision_rationale",
+          "key_themes",
+          "concerns",
+          "recommendations",
+          "response_labels",
+          "confidence",
+          "limitations"
+        ],
+        "title": "DecisionReport",
+        "type": "object"
+      },
+      "DecisionSignal": {
+        "description": "ADVISORY ONLY: what the feedback, taken as a whole, suggests.",
+        "enum": [
+          "proceed",
+          "proceed_with_changes",
+          "reconsider",
+          "insufficient_feedback"
+        ],
+        "title": "DecisionSignal",
+        "type": "string"
+      },
+      "HTTPValidationError": {
+        "properties": {
+          "detail": {
+            "items": {
+              "$ref": "#/components/schemas/ValidationError"
+            },
+            "title": "Detail",
+            "type": "array"
+          }
+        },
+        "title": "HTTPValidationError",
+        "type": "object"
+      },
+      "HealthResponse": {
+        "properties": {
+          "database": {
+            "title": "Database",
+            "type": "string"
+          },
+          "status": {
+            "title": "Status",
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "database"
+        ],
+        "title": "HealthResponse",
+        "type": "object"
+      },
+      "OverviewRead": {
+        "properties": {
+          "advisory_notice": {
+            "default": "AI-generated analysis to support, not replace, human decisions. decision_signal is advisory only. Sentiment counts are computed from the per-response labels.",
+            "title": "Advisory Notice",
+            "type": "string"
+          },
+          "responses_last_30_days": {
+            "title": "Responses Last 30 Days",
+            "type": "integer"
+          },
+          "responses_last_7_days": {
+            "title": "Responses Last 7 Days",
+            "type": "integer"
+          },
+          "surveys": {
+            "items": {
+              "$ref": "#/components/schemas/SurveySummaryRead"
+            },
+            "title": "Surveys",
+            "type": "array"
+          },
+          "surveys_by_status": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Surveys By Status",
+            "type": "object"
+          },
+          "total_responses": {
+            "title": "Total Responses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "surveys_by_status",
+          "total_responses",
+          "responses_last_7_days",
+          "responses_last_30_days",
+          "surveys"
+        ],
+        "title": "OverviewRead",
+        "type": "object"
+      },
+      "ParticipationRead": {
+        "description": "Exact numbers from the database.",
+        "properties": {
+          "first_response_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "First Response At"
+          },
+          "last_response_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Response At"
+          },
+          "per_day": {
+            "description": "every UTC day from first to last response, zeros included",
+            "items": {
+              "$ref": "#/components/schemas/DailyCountRead"
+            },
+            "title": "Per Day",
+            "type": "array"
+          },
+          "responses": {
+            "title": "Responses",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "responses",
+          "first_response_at",
+          "last_response_at",
+          "per_day"
+        ],
+        "title": "ParticipationRead",
+        "type": "object"
+      },
+      "PasswordChange": {
+        "additionalProperties": false,
+        "properties": {
+          "current_password": {
+            "title": "Current Password",
+            "type": "string"
+          },
+          "new_password": {
+            "maxLength": 72,
+            "minLength": 8,
+            "title": "New Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "current_password",
+          "new_password"
+        ],
+        "title": "PasswordChange",
+        "type": "object"
+      },
+      "Recommendation": {
+        "additionalProperties": false,
+        "properties": {
+          "rationale": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Rationale",
+            "type": "string"
+          },
+          "recommendation": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Recommendation",
+            "type": "string"
+          },
+          "supporting_response_ids": {
+            "description": "ids of the responses that support this point",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Supporting Response Ids",
+            "type": "array"
+          }
+        },
+        "required": [
+          "recommendation",
+          "rationale",
+          "supporting_response_ids"
+        ],
+        "title": "Recommendation",
+        "type": "object"
+      },
+      "ReportFreshnessRead": {
+        "properties": {
+          "analysed_at": {
+            "format": "date-time",
+            "title": "Analysed At",
+            "type": "string"
+          },
+          "analysed_responses": {
+            "title": "Analysed Responses",
+            "type": "integer"
+          },
+          "current_responses": {
+            "title": "Current Responses",
+            "type": "integer"
+          },
+          "is_current": {
+            "description": "false if any response was added, edited or withdrawn after the report; the AI numbers then describe the responses as they were",
+            "title": "Is Current",
+            "type": "boolean"
+          },
+          "model": {
+            "title": "Model",
+            "type": "string"
+          },
+          "new_since": {
+            "title": "New Since",
+            "type": "integer"
+          },
+          "prompt_version": {
+            "title": "Prompt Version",
+            "type": "string"
+          },
+          "provider": {
+            "title": "Provider",
+            "type": "string"
+          },
+          "removed_since": {
+            "title": "Removed Since",
+            "type": "integer"
+          },
+          "report_id": {
+            "title": "Report Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "report_id",
+          "analysed_at",
+          "provider",
+          "model",
+          "prompt_version",
+          "analysed_responses",
+          "current_responses",
+          "new_since",
+          "removed_since",
+          "is_current"
+        ],
+        "title": "ReportFreshnessRead",
+        "type": "object"
+      },
+      "ResponseCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "response_text": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Response Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "response_text"
+        ],
+        "title": "ResponseCreate",
+        "type": "object"
+      },
+      "ResponseLabel": {
+        "additionalProperties": false,
+        "properties": {
+          "response_id": {
+            "title": "Response Id",
+            "type": "integer"
+          },
+          "sentiment": {
+            "$ref": "#/components/schemas/Sentiment",
+            "description": "The respondent's stance toward the proposal, NOT their general mood or tone. positive = supports it (including support with minor suggestions); negative = opposes it; mixed = both real support and real opposition, or support only on a substantial condition; neutral = no stance (questions, requests for information, off-topic). A complaint only about the process, with no stated view on the proposal itself, is neutral (topic process_and_trust); if it also states a view on the proposal, label that view."
+          },
+          "topics": {
+            "description": "1-3 topics the response is substantially about. Only label topics the response actually mentions; don't infer the writer's motive. Use 'other' only if none fit.",
+            "items": {
+              "$ref": "#/components/schemas/Topic"
+            },
+            "maxItems": 3,
+            "minItems": 1,
+            "title": "Topics",
+            "type": "array"
+          }
+        },
+        "required": [
+          "response_id",
+          "sentiment",
+          "topics"
+        ],
+        "title": "ResponseLabel",
+        "type": "object"
+      },
+      "ResponseRead": {
+        "description": "Deliberately has no citizen_id: government users see what was said, not who said it.",
+        "properties": {
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "response_text": {
+            "title": "Response Text",
+            "type": "string"
+          },
+          "submitted_at": {
+            "format": "date-time",
+            "title": "Submitted At",
+            "type": "string"
+          },
+          "survey_id": {
+            "title": "Survey Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "survey_id",
+          "response_text",
+          "submitted_at"
+        ],
+        "title": "ResponseRead",
+        "type": "object"
+      },
+      "ResponseUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "response_text": {
+            "maxLength": 5000,
+            "minLength": 1,
+            "title": "Response Text",
+            "type": "string"
+          }
+        },
+        "required": [
+          "response_text"
+        ],
+        "title": "ResponseUpdate",
+        "type": "object"
+      },
+      "Sentiment": {
+        "description": "Support or opposition toward the survey's proposal, not general mood.",
+        "enum": [
+          "positive",
+          "negative",
+          "neutral",
+          "mixed"
+        ],
+        "title": "Sentiment",
+        "type": "string"
+      },
+      "SentimentShareRead": {
+        "properties": {
+          "count": {
+            "title": "Count",
+            "type": "integer"
+          },
+          "percent": {
+            "title": "Percent",
+            "type": "number"
+          }
+        },
+        "required": [
+          "count",
+          "percent"
+        ],
+        "title": "SentimentShareRead",
+        "type": "object"
+      },
+      "SurveyAnalyticsRead": {
+        "properties": {
+          "ai": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AILabelStatsRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null until the survey has been analysed"
+          },
+          "freshness": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReportFreshnessRead"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null until the survey has been analysed"
+          },
+          "participation": {
+            "$ref": "#/components/schemas/ParticipationRead"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SurveyStatus"
+          },
+          "survey_id": {
+            "title": "Survey Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "survey_id",
+          "title",
+          "status",
+          "participation",
+          "freshness",
+          "ai"
+        ],
+        "title": "SurveyAnalyticsRead",
+        "type": "object"
+      },
+      "SurveyCreate": {
+        "additionalProperties": false,
+        "description": "No `status` or `created_by`: new surveys are drafts owned by the caller.",
+        "properties": {
+          "description": {
+            "maxLength": 10000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "policy_context": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Context"
+          },
+          "title": {
+            "maxLength": 200,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title",
+          "description"
+        ],
+        "title": "SurveyCreate",
+        "type": "object"
+      },
+      "SurveyRead": {
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "created_by": {
+            "title": "Created By",
+            "type": "integer"
+          },
+          "description": {
+            "title": "Description",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "policy_context": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Context"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SurveyStatus"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "description",
+          "policy_context",
+          "status",
+          "created_by",
+          "created_at"
+        ],
+        "title": "SurveyRead",
+        "type": "object"
+      },
+      "SurveyStatus": {
+        "enum": [
+          "draft",
+          "open",
+          "closed"
+        ],
+        "title": "SurveyStatus",
+        "type": "string"
+      },
+      "SurveyStatusChange": {
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/SurveyStatus"
+          }
+        },
+        "required": [
+          "status"
+        ],
+        "title": "SurveyStatusChange",
+        "type": "object"
+      },
+      "SurveySummaryRead": {
+        "properties": {
+          "analysed_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysed At"
+          },
+          "analysis_is_current": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Analysis Is Current"
+          },
+          "created_by_me": {
+            "title": "Created By Me",
+            "type": "boolean"
+          },
+          "decision_signal": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "ADVISORY ONLY",
+            "title": "Decision Signal"
+          },
+          "last_response_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Last Response At"
+          },
+          "overall_sentiment": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Overall Sentiment"
+          },
+          "responses": {
+            "title": "Responses",
+            "type": "integer"
+          },
+          "status": {
+            "$ref": "#/components/schemas/SurveyStatus"
+          },
+          "survey_id": {
+            "title": "Survey Id",
+            "type": "integer"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "survey_id",
+          "title",
+          "status",
+          "created_by_me",
+          "responses",
+          "last_response_at",
+          "analysed_at",
+          "overall_sentiment",
+          "decision_signal",
+          "analysis_is_current"
+        ],
+        "title": "SurveySummaryRead",
+        "type": "object"
+      },
+      "SurveyUpdate": {
+        "additionalProperties": false,
+        "description": "Partial update of a draft's content. Status changes use /status instead.",
+        "properties": {
+          "description": {
+            "anyOf": [
+              {
+                "maxLength": 10000,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "policy_context": {
+            "anyOf": [
+              {
+                "maxLength": 20000,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Policy Context"
+          },
+          "title": {
+            "anyOf": [
+              {
+                "maxLength": 200,
+                "minLength": 1,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Title"
+          }
+        },
+        "title": "SurveyUpdate",
+        "type": "object"
+      },
+      "Theme": {
+        "additionalProperties": false,
+        "properties": {
+          "description": {
+            "maxLength": 1000,
+            "minLength": 1,
+            "title": "Description",
+            "type": "string"
+          },
+          "sentiment": {
+            "$ref": "#/components/schemas/Sentiment",
+            "description": "The respondent's stance toward the proposal, NOT their general mood or tone. positive = supports it (including support with minor suggestions); negative = opposes it; mixed = both real support and real opposition, or support only on a substantial condition; neutral = no stance (questions, requests for information, off-topic). A complaint only about the process, with no stated view on the proposal itself, is neutral (topic process_and_trust); if it also states a view on the proposal, label that view."
+          },
+          "supporting_response_ids": {
+            "description": "ids of the responses that support this point",
+            "items": {
+              "type": "integer"
+            },
+            "minItems": 1,
+            "title": "Supporting Response Ids",
+            "type": "array"
+          },
+          "title": {
+            "maxLength": 120,
+            "minLength": 1,
+            "title": "Title",
+            "type": "string"
+          },
+          "topic": {
+            "$ref": "#/components/schemas/Topic"
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "topic",
+          "sentiment",
+          "supporting_response_ids"
+        ],
+        "title": "Theme",
+        "type": "object"
+      },
+      "Token": {
+        "properties": {
+          "access_token": {
+            "title": "Access Token",
+            "type": "string"
+          },
+          "token_type": {
+            "const": "bearer",
+            "default": "bearer",
+            "title": "Token Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "access_token"
+        ],
+        "title": "Token",
+        "type": "object"
+      },
+      "Topic": {
+        "description": "Fixed civic topic list, so labels are comparable across runs and with hand labels.",
+        "enum": [
+          "cost_and_budget",
+          "safety",
+          "environment",
+          "transport_and_traffic",
+          "accessibility_and_equity",
+          "public_health",
+          "housing",
+          "local_economy",
+          "quality_of_life",
+          "process_and_trust",
+          "other"
+        ],
+        "title": "Topic",
+        "type": "string"
+      },
+      "TopicStatsRead": {
+        "properties": {
+          "percent": {
+            "title": "Percent",
+            "type": "number"
+          },
+          "responses": {
+            "title": "Responses",
+            "type": "integer"
+          },
+          "sentiment": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "title": "Sentiment",
+            "type": "object"
+          },
+          "topic": {
+            "title": "Topic",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topic",
+          "responses",
+          "percent",
+          "sentiment"
+        ],
+        "title": "TopicStatsRead",
+        "type": "object"
+      },
+      "UserCreate": {
+        "additionalProperties": false,
+        "description": "Public signup. There is deliberately no `role` field: signups are citizens.",
+        "properties": {
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          },
+          "password": {
+            "maxLength": 72,
+            "minLength": 8,
+            "title": "Password",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "email",
+          "password"
+        ],
+        "title": "UserCreate",
+        "type": "object"
+      },
+      "UserRead": {
+        "description": "What the API returns about a user. Never includes password_hash.",
+        "properties": {
+          "created_at": {
+            "format": "date-time",
+            "title": "Created At",
+            "type": "string"
+          },
+          "email": {
+            "format": "email",
+            "title": "Email",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "is_demo": {
+            "title": "Is Demo",
+            "type": "boolean"
+          },
+          "name": {
+            "title": "Name",
+            "type": "string"
+          },
+          "role": {
+            "$ref": "#/components/schemas/UserRole"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "role",
+          "is_demo",
+          "created_at"
+        ],
+        "title": "UserRead",
+        "type": "object"
+      },
+      "UserRole": {
+        "enum": [
+          "citizen",
+          "government"
+        ],
+        "title": "UserRole",
+        "type": "string"
+      },
+      "UserUpdate": {
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "maxLength": 100,
+            "minLength": 1,
+            "title": "Name",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "title": "UserUpdate",
+        "type": "object"
+      },
+      "ValidationError": {
+        "properties": {
+          "ctx": {
+            "title": "Context",
+            "type": "object"
+          },
+          "input": {
+            "title": "Input"
+          },
+          "loc": {
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "integer"
+                }
+              ]
+            },
+            "title": "Location",
+            "type": "array"
+          },
+          "msg": {
+            "title": "Message",
+            "type": "string"
+          },
+          "type": {
+            "title": "Error Type",
+            "type": "string"
+          }
+        },
+        "required": [
+          "loc",
+          "msg",
+          "type"
+        ],
+        "title": "ValidationError",
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "OAuth2PasswordBearer": {
+        "flows": {
+          "password": {
+            "scopes": {},
+            "tokenUrl": "auth/login"
+          }
+        },
+        "type": "oauth2"
+      }
+    }
+  },
+  "info": {
+    "description": "AI-powered civic intelligence platform",
+    "title": "CivicPulse AI",
+    "version": "2.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "root__get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {}
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Root"
+      }
+    },
+    "/analytics/overview": {
+      "get": {
+        "description": "All surveys at a glance. Totals cover every survey (or only yours with `mine=true`);\nthe per-survey rows are paginated, newest first.",
+        "operationId": "overview_analytics_overview_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "mine",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Mine",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/OverviewRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Overview",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "description": "OAuth2 password flow. The form field is called `username`; send the email in it.",
+        "operationId": "login_auth_login_post",
+        "requestBody": {
+          "content": {
+            "application/x-www-form-urlencoded": {
+              "schema": {
+                "$ref": "#/components/schemas/Body_login_auth_login_post"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "description": "Public signup. Always creates a citizen; government accounts come from the admin script.",
+        "operationId": "register_auth_register_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Register",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/health": {
+      "get": {
+        "description": "Liveness + database check, used by the hosting platform's health probe.",
+        "operationId": "health_health_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HealthResponse"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Health",
+        "tags": [
+          "health"
+        ]
+      }
+    },
+    "/surveys": {
+      "get": {
+        "description": "Citizens see open and closed surveys; government users also see drafts.",
+        "operationId": "list_surveys_surveys_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "status",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/SurveyStatus"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Status"
+            }
+          },
+          {
+            "in": "query",
+            "name": "mine",
+            "required": false,
+            "schema": {
+              "default": false,
+              "title": "Mine",
+              "type": "boolean"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/SurveyRead"
+                  },
+                  "title": "Response List Surveys Surveys Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Surveys",
+        "tags": [
+          "surveys"
+        ]
+      },
+      "post": {
+        "description": "Government only. New surveys start as drafts.",
+        "operationId": "create_survey_surveys_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurveyCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Create Survey",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/surveys/{survey_id}": {
+      "delete": {
+        "operationId": "delete_survey_surveys__survey_id__delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Delete Survey",
+        "tags": [
+          "surveys"
+        ]
+      },
+      "get": {
+        "operationId": "read_survey_surveys__survey_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Read Survey",
+        "tags": [
+          "surveys"
+        ]
+      },
+      "patch": {
+        "operationId": "update_survey_surveys__survey_id__patch",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurveyUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Survey",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/surveys/{survey_id}/analysis": {
+      "get": {
+        "description": "Government only. The most recent successful analysis.",
+        "operationId": "latest_analysis_surveys__survey_id__analysis_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Latest Analysis",
+        "tags": [
+          "analysis"
+        ]
+      },
+      "post": {
+        "description": "Government only. Analyses the survey's current responses (open or closed survey).\n\nIf the responses, prompt, schema, provider and model are identical to an earlier\nsuccessful analysis, that report is returned (200, `reused: true`) without\ncalling the AI. Otherwise the AI is called (201), subject to the daily limit.\nEvery attempt is stored, including failures.",
+        "operationId": "run_analysis_surveys__survey_id__analysis_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "An identical earlier report was reused (no AI call)"
+          },
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Run Analysis",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/surveys/{survey_id}/analysis/runs": {
+      "get": {
+        "description": "Government only. Every analysis attempt, newest first, including failures.",
+        "operationId": "analysis_runs_surveys__survey_id__analysis_runs_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 20,
+              "maximum": 100,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/AnalysisRunRead"
+                  },
+                  "title": "Response Analysis Runs Surveys  Survey Id  Analysis Runs Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Analysis Runs",
+        "tags": [
+          "analysis"
+        ]
+      }
+    },
+    "/surveys/{survey_id}/analytics": {
+      "get": {
+        "description": "Participation (exact) plus sentiment and topic numbers from the latest AI report.\n\nThe AI section is null until the survey has been analysed. Check\n`freshness.is_current`: if responses changed after the report, its numbers\ndescribe the responses as they were.",
+        "operationId": "survey_analytics_surveys__survey_id__analytics_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyAnalyticsRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Survey Analytics",
+        "tags": [
+          "analytics"
+        ]
+      }
+    },
+    "/surveys/{survey_id}/responses": {
+      "get": {
+        "description": "Government only. Responses are returned without the author's identity.\n\nWith `topic` and/or `sentiment`, only responses matching the latest AI report's\nlabels are returned (409 if the survey hasn't been analysed). The headers\n`X-Analysis-Report-Id` and `X-Analysis-Current` say which report was used and\nwhether responses changed since; responses added after it are never included.",
+        "operationId": "list_responses_surveys__survey_id__responses_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 100,
+              "maximum": 500,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          },
+          {
+            "description": "only responses the latest AI report labeled with this topic",
+            "in": "query",
+            "name": "topic",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Topic"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "only responses the latest AI report labeled with this topic",
+              "title": "Topic"
+            }
+          },
+          {
+            "description": "only responses the latest AI report labeled with this sentiment",
+            "in": "query",
+            "name": "sentiment",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/Sentiment"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "only responses the latest AI report labeled with this sentiment",
+              "title": "Sentiment"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/ResponseRead"
+                  },
+                  "title": "Response List Responses Surveys  Survey Id  Responses Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Responses",
+        "tags": [
+          "responses"
+        ]
+      },
+      "post": {
+        "description": "Citizens only, open surveys only, one response per survey.",
+        "operationId": "submit_response_surveys__survey_id__responses_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResponseCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Submit Response",
+        "tags": [
+          "responses"
+        ]
+      }
+    },
+    "/surveys/{survey_id}/responses/me": {
+      "delete": {
+        "description": "Withdraw your response while the survey is still open.",
+        "operationId": "withdraw_my_response_surveys__survey_id__responses_me_delete",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Withdraw My Response",
+        "tags": [
+          "responses"
+        ]
+      },
+      "get": {
+        "operationId": "read_my_response_surveys__survey_id__responses_me_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Read My Response",
+        "tags": [
+          "responses"
+        ]
+      },
+      "put": {
+        "description": "Edit your response while the survey is still open.",
+        "operationId": "update_my_response_surveys__survey_id__responses_me_put",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ResponseUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ResponseRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update My Response",
+        "tags": [
+          "responses"
+        ]
+      }
+    },
+    "/surveys/{survey_id}/status": {
+      "post": {
+        "description": "Lifecycle is one-way: draft \u2192 open \u2192 closed.",
+        "operationId": "change_survey_status_surveys__survey_id__status_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SurveyStatusChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SurveyRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Change Survey Status",
+        "tags": [
+          "surveys"
+        ]
+      }
+    },
+    "/users": {
+      "get": {
+        "description": "Government only.",
+        "operationId": "list_users_users_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "role",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/UserRole"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Role"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "required": false,
+            "schema": {
+              "default": 50,
+              "maximum": 200,
+              "minimum": 1,
+              "title": "Limit",
+              "type": "integer"
+            }
+          },
+          {
+            "in": "query",
+            "name": "offset",
+            "required": false,
+            "schema": {
+              "default": 0,
+              "minimum": 0,
+              "title": "Offset",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/UserRead"
+                  },
+                  "title": "Response List Users Users Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Users",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/users/me": {
+      "delete": {
+        "description": "Delete your account. A citizen's responses are deleted with it (ON DELETE CASCADE).",
+        "operationId": "delete_me_users_me_delete",
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Delete Me",
+        "tags": [
+          "users"
+        ]
+      },
+      "get": {
+        "operationId": "read_me_users_me_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Read Me",
+        "tags": [
+          "users"
+        ]
+      },
+      "patch": {
+        "operationId": "update_me_users_me_patch",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UserUpdate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Update Me",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/users/me/password": {
+      "post": {
+        "operationId": "change_my_password_users_me_password_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PasswordChange"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "204": {
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Change My Password",
+        "tags": [
+          "users"
+        ]
+      }
+    },
+    "/users/{user_id}": {
+      "get": {
+        "description": "Government users can view anyone; citizens only themselves.",
+        "operationId": "read_user_users__user_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "user_id",
+            "required": true,
+            "schema": {
+              "title": "User Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UserRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Read User",
+        "tags": [
+          "users"
+        ]
+      }
+    }
+  }
+}
