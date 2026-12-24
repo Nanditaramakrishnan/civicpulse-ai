@@ -27,19 +27,19 @@ const STEPS = [
 ];
 
 export default function Home() {
-  const { user, signIn } = useAuth();
+  const { user, signIn, startAsCitizen } = useAuth();
+  const demo = DEMO; // a local copy, so TypeScript knows it stays non-null inside callbacks
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const slow = useSlowHint(busy);
 
-  async function tryDemo() {
-    if (!DEMO) return;
+  async function start(action: () => Promise<unknown>, to: string) {
     setBusy(true);
     setError(null);
     try {
-      await signIn(DEMO.email, DEMO.password);
-      navigate("/overview");
+      await action();
+      navigate(to);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Sign-in failed");
     } finally {
@@ -63,15 +63,27 @@ export default function Home() {
               Open the dashboard
             </Link>
           ) : DEMO ? (
-            <button type="button" className="button primary" onClick={tryDemo} disabled={busy}>
-              {busy ? "Signing in…" : "Try the live demo"}
+            <button type="button" className="button primary" onClick={() => start(startAsCitizen, "/demo/answer")} disabled={busy}>
+              {busy ? "One moment…" : "Try as a citizen"}
             </button>
           ) : null}
           <Link className="button" to="/evaluation">
             See how the AI is tested
           </Link>
         </div>
-        {DEMO && !user && <p className="hint">Read-only demo account. No sign-up needed.</p>}
+        {demo && user?.role !== "government" && (
+          <div className="demo-guide">
+            <p className="hint">No sign-up needed. The demo in three steps:</p>
+            <ol>
+              <li>Answer a survey as a citizen</li>
+              <li>Switch to the official view to see your response arrive</li>
+              <li>As the official, generate the AI report and record a decision</li>
+            </ol>
+            <button type="button" className="link-button" onClick={() => start(() => signIn(demo.email, demo.password), "/overview")} disabled={busy}>
+              Or go straight to the official view
+            </button>
+          </div>
+        )}
         {slow && <p className="hint" role="status">{WAKING_UP}</p>}
         {error && (
           <p className="error" role="alert">

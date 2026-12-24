@@ -892,6 +892,11 @@ export interface components {
             description: string;
             /** Id */
             id: number;
+            /**
+             * Is Demo
+             * @description part of the public demo (owned by the demo account); demo visitors can only answer these
+             */
+            is_demo: boolean;
             /** Policy Context */
             policy_context: string | null;
             status: components["schemas"]["SurveyStatus"];

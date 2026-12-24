@@ -475,3 +475,14 @@ A visitor whose session crosses midnight UTC loses it, which is rare and accepta
 
 **It runs on the first request of each UTC day, not on a schedule.**
 Render's free plan has no scheduled jobs and the server sleeps when idle. The server remembers it has cleaned up today, so later requests don't touch the database. A PostgreSQL advisory lock keeps two simultaneous requests from both running it, and running it twice deletes nothing. A failed cleanup is logged and retried after five minutes; it never fails the visitor's request. Rejected a nightly GitHub Action, which needs a secret shared between GitHub and Render to call a protected endpoint.
+
+## Step 28: The two-sided demo on the website (Phase F)
+
+**The Home page's main button starts as a citizen, with a three-step guide: answer a survey, switch to the official view to see the response arrive, then generate the AI report and record a decision.**
+The project's point is the path from a resident's comment to an official's decision, so the demo walks through it rather than only showing a dashboard. A small link still goes straight to the official view.
+
+**"Your response" is highlighted using the visitor's own browser, not the API.**
+The browser remembers the id it got back when submitting and the guest's sign-in while the visitor looks around as the official. The API never tells officials who wrote what, so the highlight can't leak identities. Other visitors' answers are tagged "Visitor response" from the API's `from_visitor` flag.
+
+**The survey page shows the official's next action in place: AI analyses left today, a "Generate AI report" button, and a decision form under the AI's advisory signal.**
+When the day's analyses are used up, the latest report stays visible with a note saying when the limit resets. A short banner follows the visitor's progress (step 2, then step 3). Surveys now say whether they belong to the demo (`is_demo`), so the citizen page offers only surveys a visitor may answer.

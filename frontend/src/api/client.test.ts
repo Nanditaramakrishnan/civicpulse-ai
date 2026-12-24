@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { api, ApiError, detailMessage, getToken, logIn, LOGGED_OUT_EVENT } from "./client";
+import { api, ApiError, detailMessage, getToken, logIn, LOGGED_OUT_EVENT, startGuest } from "./client";
 
 function reply(status: number, body?: unknown) {
   return new Response(body === undefined ? null : JSON.stringify(body), {
@@ -93,5 +93,49 @@ describe("api.latestAnalysis", () => {
   it("still throws other errors", async () => {
     fetchMock.mockResolvedValueOnce(reply(500, { detail: "boom" }));
     await expect(api.latestAnalysis(3)).rejects.toMatchObject({ status: 500 });
+  });
+});
+
+describe("startGuest", () => {
+  it("asks for a guest account and stores its token", async () => {
+    fetchMock.mockResolvedValueOnce(reply(201, { access_token: "guest", token_type: "bearer" }));
+    await startGuest();
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toMatch(/\/auth\/guest$/);
+    expect(init?.method).toBe("POST");
+    expect(getToken()).toBe("guest");
+  });
+
+  it("shows the visit limit message", async () => {
+    fetchMock.mockResolvedValueOnce(reply(429, { detail: "Too many demo visits from your network. Please try again in an hour." }));
+    await expect(startGuest()).rejects.toMatchObject({ status: 429, message: expect.stringContaining("Too many demo visits") });
+    expect(getToken()).toBeNull();
+  });
+});
+
+describe("api.runAnalysis", () => {
+  it("passes on when the daily limit resets", async () => {
+    const detail = { message: "Daily limit of 3 AI analyses reached", limit: 3, resets_at: "2026-12-25T00:00:00+00:00" };
+    fetchMock.mockResolvedValueOnce(reply(429, { detail }));
+    await expect(api.runAnalysis(3)).rejects.toMatchObject({ status: 429, resetsAt: "2026-12-25T00:00:00+00:00" });
+  });
+});
+
+describe("api.decide", () => {
+  it("sends the outcome and reason as JSON", async () => {
+    fetchMock.mockResolvedValueOnce(reply(201, { id: 1 }));
+    await api.decide(3, "approve_with_changes", "Allow owner-occupied homes.");
+    const [url, init] = fetchMock.mock.calls[0];
+    expect(url).toMatch(/\/surveys\/3\/decisions$/);
+    expect(init?.method).toBe("POST");
+    expect(new Headers(init?.headers).get("Content-Type")).toBe("application/json");
+    expect(JSON.parse(String(init?.body))).toEqual({ outcome: "approve_with_changes", reason: "Allow owner-occupied homes." });
+  });
+});
+
+describe("api.myResponse", () => {
+  it("returns null when the citizen hasn't answered", async () => {
+    fetchMock.mockResolvedValueOnce(reply(404, { detail: "You have not responded to this survey" }));
+    expect(await api.myResponse(3)).toBeNull();
   });
 });

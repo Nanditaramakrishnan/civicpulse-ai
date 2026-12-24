@@ -1053,3 +1053,167 @@ td.over {
 .steps > * {
   min-width: 0;
 }
+
+/* ---------------------------------------------------------------- demo journey */
+
+.demo-guide {
+  margin-top: 18px;
+}
+
+.demo-guide ol {
+  margin: 6px 0 10px;
+  padding-left: 1.3em;
+  color: var(--text);
+}
+
+.demo-guide li {
+  margin: 4px 0;
+}
+
+.demo-step {
+  margin: 0 0 20px;
+  padding: 14px 16px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--accent-soft);
+}
+
+.demo-step p {
+  margin: 0 0 8px;
+}
+
+.demo-step .eyebrow {
+  margin-bottom: 4px;
+}
+
+.action-card {
+  margin: 16px 0;
+}
+
+.action-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+}
+
+.action-card .button {
+  margin-top: 4px;
+}
+
+.form textarea {
+  padding: 10px 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+  font-weight: 400;
+  resize: vertical;
+}
+
+.form textarea:focus-visible,
+.choice input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.char-count {
+  justify-self: end;
+  font-weight: 400;
+}
+
+.choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.choices legend {
+  width: 100%;
+  margin-bottom: 6px;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.form .choice {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  font-weight: 400;
+}
+
+.choice input {
+  width: 18px;
+  height: 18px;
+  accent-color: var(--accent);
+}
+
+.decision {
+  margin-top: 8px;
+}
+
+.decision p {
+  margin: 0 0 6px;
+}
+
+.decision-form {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.answered blockquote {
+  margin: 8px 0 16px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--accent);
+  background: var(--bg);
+  border-radius: 0 var(--radius) var(--radius) 0;
+}
+
+.tag {
+  display: inline-block;
+  margin-bottom: 6px;
+  padding: 1px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+}
+
+.tag-own {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.response-list li.own {
+  padding-left: 12px;
+  border-left: 3px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.answer .card h2 {
+  margin-bottom: 8px;
+}
+
+.answer .card p {
+  margin: 0 0 10px;
+}
+
+.answered {
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.answered .hint {
+  color: var(--accent);
+  font-weight: 600;
+}

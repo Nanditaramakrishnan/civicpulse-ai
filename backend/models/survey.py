@@ -62,3 +62,8 @@ class Survey(Base):
         cascade="all, delete-orphan",
         passive_deletes=True,
     )
+
+    @property
+    def is_demo(self) -> bool:
+        """Owned by the public demo account."""
+        return self.creator.is_demo

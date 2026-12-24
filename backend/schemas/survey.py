@@ -56,3 +56,4 @@ class SurveyRead(BaseModel):
     status: SurveyStatus
     created_by: int
     created_at: datetime
+    is_demo: bool = Field(description="part of the public demo (owned by the demo account); demo visitors can only answer these")

@@ -2,6 +2,7 @@ import { Route, Routes } from "react-router-dom";
 
 import { RequireOfficial } from "./auth";
 import Layout from "./components/Layout";
+import Answer from "./pages/Answer";
 import Evaluation from "./pages/Evaluation";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
@@ -16,6 +17,7 @@ export default function App() {
         <Route index element={<Home />} />
         <Route path="login" element={<Login />} />
         <Route path="evaluation" element={<Evaluation />} />
+        <Route path="demo/answer" element={<Answer />} />
         <Route
           path="overview"
           element={

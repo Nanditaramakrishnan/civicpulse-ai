@@ -20,13 +20,15 @@ export default function Layout() {
           </Link>
           <nav className="nav">
             {user?.role === "government" && <NavLink to="/overview">Overview</NavLink>}
+            {user?.is_guest && <NavLink to="/demo/answer">Your survey</NavLink>}
             <NavLink to="/evaluation">Evaluation</NavLink>
             <a href={REPO_URL} target="_blank" rel="noreferrer">
               GitHub
             </a>
             {user ? (
               <span className="account">
-                {user.is_demo && <span className="badge">Demo · read-only</span>}
+                {user.is_demo && <span className="badge">Demo official</span>}
+                {user.is_guest && <span className="badge">Demo citizen</span>}
                 <button
                   type="button"
                   className="link-button"

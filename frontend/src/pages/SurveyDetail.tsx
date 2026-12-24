@@ -1,9 +1,13 @@
-import { useMemo, useRef } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useMemo, useRef, useState } from "react";
+import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
 
 import { api, type AnalysisRead, type Sentiment, type Topic } from "../api/client";
+import { useAuth } from "../auth";
+import AnalysisPanel from "../components/AnalysisPanel";
 import { FreshnessBadge, SignalPill, StatusBadge } from "../components/badges";
 import { DailyChart, SentimentLegend, SentimentStack } from "../components/charts";
+import DecisionPanel from "../components/DecisionPanel";
+import { getMyAnswer, ownFirst } from "../demo";
 import {
   formatDate,
   isSentiment,
@@ -27,8 +31,13 @@ export default function SurveyDetail() {
   const topic = isTopic(topicParam) ? topicParam : null;
   const sentiment = isSentiment(sentimentParam) ? sentimentParam : null;
   const responsesRef = useRef<HTMLElement>(null);
+  const { user, switchToCitizen } = useAuth();
+  const navigate = useNavigate();
+  const [version, setVersion] = useState(0); // bumped to reload after a new report
+  const mine = getMyAnswer();
+  const ownId = mine?.surveyId === id ? mine.responseId : null;
 
-  const page = useLoad(() => Promise.all([api.survey(id), api.surveyAnalytics(id), api.latestAnalysis(id)]), [id]);
+  const page = useLoad(() => Promise.all([api.survey(id), api.surveyAnalytics(id), api.latestAnalysis(id)]), [id, version]);
   const analysed = page.data?.[2] != null;
   const responses = useLoad(
     () => (page.data ? api.responses(id, analysed ? { topic: topic ?? undefined, sentiment: sentiment ?? undefined } : {}) : Promise.resolve([])),
@@ -57,6 +66,9 @@ export default function SurveyDetail() {
 
   const [survey, analytics, analysis] = page.data;
   const { participation, freshness, ai } = analytics;
+  const isOwner = user?.id === survey.created_by;
+  const ownInReport = ownId !== null && labelById.has(ownId);
+  const decisionPanel = survey.status !== "draft" && <DecisionPanel surveyId={id} canDecide={isOwner} />;
 
   return (
     <article className="page survey">
@@ -71,6 +83,31 @@ export default function SurveyDetail() {
         <p className="description">{survey.description}</p>
         {survey.policy_context && <p className="muted small">{survey.policy_context}</p>}
       </header>
+
+      {ownId !== null && user?.role === "government" && (
+        <div className="demo-step" role="status">
+          {freshness?.is_current && ownInReport ? (
+            <>
+              <p className="eyebrow">Demo · step 3 of 3</p>
+              <p>
+                <strong>The new AI report includes your response.</strong> {isOwner && "Last step: record a decision below the AI's signal."}
+              </p>
+            </>
+          ) : (
+            <>
+              <p className="eyebrow">Demo · step 2 of 3</p>
+              <p>
+                <strong>Your response arrived.</strong> It's counted in Participation below
+                {freshness && !freshness.is_current ? ", and the AI report is now marked Outdated" : ""}. It's highlighted as "Your
+                response" in the list. {isOwner && "Next: generate a new AI report, then record a decision."}
+              </p>
+            </>
+          )}
+          <button type="button" className="link-button" onClick={() => switchToCitizen().finally(() => navigate("/demo/answer"))}>
+            Back to the citizen view
+          </button>
+        </div>
+      )}
 
       {freshness && (
         <div className={`freshness ${freshness.is_current ? "" : "stale"}`} role={freshness.is_current ? undefined : "status"}>
@@ -125,6 +162,10 @@ export default function SurveyDetail() {
         </section>
       </div>
 
+      {isOwner && survey.status !== "draft" && (
+        <AnalysisPanel surveyId={id} current={freshness ? freshness.is_current : null} onDone={() => setVersion((v) => v + 1)} />
+      )}
+
       {ai && analysis && (
         <>
           <section className="card signal-card">
@@ -137,6 +178,8 @@ export default function SurveyDetail() {
             <p className="muted">{analysis.report.summary}</p>
             <p className="notice">{ai.advisory_notice}</p>
           </section>
+
+          {decisionPanel}
 
           <section className="card">
             <h2>Topics</h2>
@@ -231,6 +274,8 @@ export default function SurveyDetail() {
         </>
       )}
 
+      {!(ai && analysis) && decisionPanel}
+
       <section className="responses" ref={responsesRef} aria-labelledby="responses-heading">
         <div className="responses-head">
           <h2 id="responses-heading">Responses</h2>
@@ -259,10 +304,12 @@ export default function SurveyDetail() {
           <>
             <p className="count">{plural(responses.data.length, "response")}</p>
             <ol className="response-list">
-              {responses.data.map((r) => {
+              {ownFirst(responses.data, ownId).map((r) => {
                 const label = labelById.get(r.id);
+                const own = r.id === ownId;
                 return (
-                  <li key={r.id}>
+                  <li key={r.id} className={own ? "own" : undefined}>
+                    {(own || r.from_visitor) && <span className={`tag ${own ? "tag-own" : ""}`}>{own ? "Your response" : "Visitor response"}</span>}
                     <p>{r.response_text}</p>
                     <p className="meta">
                       {formatDate(r.submitted_at)}

@@ -3,14 +3,19 @@
 Residents comment on a government proposal. An LLM labels every comment and drafts an **advisory** decision report for
 officials, and the project **measures how far that report can be trusted** against hand-written labels.
 
-**Live demo:** [civicpulse-ai-black.vercel.app](https://civicpulse-ai-black.vercel.app) · sign in with one click as a read-only demo official. The free API server sleeps when idle, so the first request can take up to a minute.
+**Live demo:** [civicpulse-ai-black.vercel.app](https://civicpulse-ai-black.vercel.app) · try both sides, no sign-up: answer a survey as a
+citizen, switch to the official view to see your answer arrive, then generate the AI report and record a decision. Visitor
+activity is cleared daily. The free API server sleeps when idle, so the first request can take up to a minute.
 
 ---
 
 ## What it does
 
 - **Officials** create surveys (draft → open → closed) and read every response, without seeing who wrote it.
-- **Citizens** sign up and submit, edit or withdraw one response per survey (API only for now).
+- **Citizens** submit, edit or withdraw one response per survey. Demo visitors get a temporary citizen account with
+  one click.
+- **Decisions:** officials record the final decision (approve, approve with changes or reject, with a reason), along
+  with which AI report they were looking at and whether it was still up to date.
 - **Analysis:** one click sends a survey's responses to an LLM, which must return JSON that matches a strict schema: a
   sentiment and 1–3 topics for every response, plus themes, concerns, recommendations, a summary and an advisory
   `decision_signal`.
@@ -50,7 +55,11 @@ officials, and the project **measures how far that report can be trusted** again
 **Other design points**
 
 - **Roles:** public signup can only create citizens. Government accounts come from an admin script. The public demo
-  account is **read-only**, enforced in the one dependency every logged-in endpoint uses.
+  official can only analyse and decide on its own surveys; every other change is refused in the one dependency every
+  logged-in endpoint uses.
+- **Public demo safeguards:** visitor answers are capped at 500 characters with no links or offensive words; visits are
+  limited per network and per day; one analysis per survey runs at a time within the daily AI limit; and the first
+  request of each UTC day resets the demo to its sample data.
 - **Typed frontend:** frontend types are generated from the API's OpenAPI schema, and a test fails if they're out of date.
 
 Every design choice, with what was rejected and why, is in [docs/DECISIONS.md](docs/DECISIONS.md).
@@ -185,6 +194,6 @@ backend/
   tests/                           pytest suite
 frontend/src/
   api/                             typed client (generated from OpenAPI)
-  pages/ components/               Home, Overview, survey detail, Evaluation
+  pages/ components/               Home, citizen answer page, Overview, survey detail, Evaluation
 docs/                              DECISIONS.md, LABELING_GUIDE.md
 ```

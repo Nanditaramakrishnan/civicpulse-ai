@@ -1,4 +1,4 @@
-import type { DecisionSignal, Sentiment, Topic } from "./api/client";
+import type { DecisionOutcome, DecisionSignal, Sentiment, Topic } from "./api/client";
 
 /** Fixed display order: stance from support to opposition, then no stance. */
 export const SENTIMENTS: Sentiment[] = ["positive", "mixed", "negative", "neutral"];
@@ -68,3 +68,19 @@ export function sentimentLabel(value: string): string {
 export function signalLabel(value: string): string {
   return SIGNAL_LABEL[value as DecisionSignal] ?? value;
 }
+
+export const OUTCOMES: DecisionOutcome[] = ["approve", "approve_with_changes", "reject"];
+
+/** The choice on the form. */
+export const OUTCOME_LABEL: Record<DecisionOutcome, string> = {
+  approve: "Approve",
+  approve_with_changes: "Approve with changes",
+  reject: "Reject",
+};
+
+/** A recorded decision. */
+export const OUTCOME_DONE: Record<DecisionOutcome, string> = {
+  approve: "Approved",
+  approve_with_changes: "Approved with changes",
+  reject: "Rejected",
+};

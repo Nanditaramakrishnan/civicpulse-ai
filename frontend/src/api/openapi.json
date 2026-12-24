@@ -1070,6 +1070,11 @@
             "title": "Id",
             "type": "integer"
           },
+          "is_demo": {
+            "description": "part of the public demo (owned by the demo account); demo visitors can only answer these",
+            "title": "Is Demo",
+            "type": "boolean"
+          },
           "policy_context": {
             "anyOf": [
               {
@@ -1096,7 +1101,8 @@
           "policy_context",
           "status",
           "created_by",
-          "created_at"
+          "created_at",
+          "is_demo"
         ],
         "title": "SurveyRead",
         "type": "object"

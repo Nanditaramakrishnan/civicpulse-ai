@@ -15,6 +15,9 @@ export type ResponseRead = Schemas["ResponseRead"];
 export type Sentiment = Schemas["Sentiment"];
 export type Topic = Schemas["Topic"];
 export type DecisionSignal = Schemas["DecisionSignal"];
+export type DecisionRead = Schemas["DecisionRead"];
+export type DecisionOutcome = Schemas["DecisionOutcome"];
+export type AnalysisQuotaRead = Schemas["AnalysisQuotaRead"];
 
 export const API_URL = (import.meta.env.VITE_API_URL ?? "http://localhost:8000").replace(/\/+$/, "");
 
@@ -26,6 +29,8 @@ export class ApiError extends Error {
   constructor(
     readonly status: number,
     message: string,
+    /** For "daily limit reached" (429): when the limit resets (ISO time). */
+    readonly resetsAt?: string,
   ) {
     super(message);
     this.name = "ApiError";
@@ -42,7 +47,7 @@ export function getToken(): string | null {
   }
 }
 
-function setToken(token: string): void {
+export function setToken(token: string): void {
   try {
     localStorage.setItem(TOKEN_KEY, token);
   } catch {
@@ -89,13 +94,24 @@ export async function request<T>(path: string, init: RequestInit = {}): Promise<
   }
   if (!response.ok) {
     const body = await response.json().catch(() => null);
-    throw new ApiError(response.status, detailMessage(body, `Request failed (${response.status})`));
+    const resetsAt = (body as { detail?: { resets_at?: unknown } } | null)?.detail?.resets_at;
+    throw new ApiError(
+      response.status,
+      detailMessage(body, `Request failed (${response.status})`),
+      typeof resetsAt === "string" ? resetsAt : undefined,
+    );
   }
   if (response.status === 204) return undefined as T;
   return (await response.json()) as T;
 }
 
 /** OAuth2 password flow: form-encoded, with the email in the `username` field. Stores the token. */
+/** Public demo: a temporary citizen account with no email or password. Stores its token. */
+export async function startGuest(): Promise<void> {
+  const { access_token } = await request<components["schemas"]["Token"]>("/auth/guest", { method: "POST" });
+  setToken(access_token);
+}
+
 export async function logIn(email: string, password: string): Promise<void> {
   const { access_token } = await request<components["schemas"]["Token"]>("/auth/login", {
     method: "POST",
@@ -135,4 +151,28 @@ export const api = {
   },
   responses: (id: number, filter: ResponseFilter = {}, limit = 100, offset = 0) =>
     request<ResponseRead[]>(`/surveys/${id}/responses${query({ ...filter, limit, offset })}`),
+  openSurveys: () => request<SurveyRead[]>(`/surveys${query({ status: "open" })}`),
+  submitResponse: (id: number, text: string) => send<ResponseRead>("POST", `/surveys/${id}/responses`, { response_text: text }),
+  /** The signed-in citizen's own response, or null if they haven't answered. */
+  myResponse: async (id: number): Promise<ResponseRead | null> => {
+    try {
+      return await request<ResponseRead>(`/surveys/${id}/responses/me`);
+    } catch (e) {
+      if (e instanceof ApiError && e.status === 404) return null;
+      throw e;
+    }
+  },
+  runAnalysis: (id: number) => send<AnalysisRead>("POST", `/surveys/${id}/analysis`),
+  quota: () => request<AnalysisQuotaRead>("/analysis/quota"),
+  decisions: (id: number) => request<DecisionRead[]>(`/surveys/${id}/decisions`),
+  decide: (id: number, outcome: DecisionOutcome, reason: string) =>
+    send<DecisionRead>("POST", `/surveys/${id}/decisions`, { outcome, reason }),
 };
+
+function send<T>(method: string, path: string, body?: unknown): Promise<T> {
+  return request<T>(path, {
+    method,
+    headers: body === undefined ? undefined : { "Content-Type": "application/json" },
+    body: body === undefined ? undefined : JSON.stringify(body),
+  });
+}

@@ -213,3 +213,8 @@ def test_obviously_offensive_words_are_refused(text):
 )
 def test_ordinary_answers_pass(text):
     check_visitor_text(text, LIMITS)
+
+
+def test_surveys_say_whether_they_belong_to_the_demo(client, demo_survey, real_survey):
+    listed = client.get("/surveys", params={"status": "open"}, headers=guest_headers(client)).json()
+    assert {s["title"]: s["is_demo"] for s in listed} == {demo_survey.title: True, real_survey.title: False}
