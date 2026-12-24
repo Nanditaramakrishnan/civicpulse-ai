@@ -5,7 +5,7 @@
 ### Schema validity
 - Valid reports: 8 of 8 model answers (100%)
 - Refusals: 0
-- Not counted (model never answered): 24 busy-server failures or timeouts, 0 provider errors; 102 busy-server retries in total
+- Not counted (model never answered): 30 busy-server failures or timeouts, 0 provider errors; 126 busy-server retries in total
 
 ### Agreement with hand labels (every run)
 - Sentiment: accuracy 83%, Cohen's kappa 0.76 (120 response labels)

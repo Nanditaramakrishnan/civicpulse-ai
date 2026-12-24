@@ -8,9 +8,9 @@
         "valid": 8,
         "invalid": 0,
         "refusals": 0,
-        "excluded_transient": 24,
+        "excluded_transient": 30,
         "excluded_provider_error": 0,
-        "transient_retries": 102,
+        "transient_retries": 126,
         "rate": 1.0
       },
       "agreement": {
@@ -424,9 +424,9 @@
             "valid": 2,
             "invalid": 0,
             "refusals": 0,
-            "excluded_transient": 14,
+            "excluded_transient": 20,
             "excluded_provider_error": 0,
-            "transient_retries": 58,
+            "transient_retries": 82,
             "rate": 1.0
           },
           "successful_runs": 2,
