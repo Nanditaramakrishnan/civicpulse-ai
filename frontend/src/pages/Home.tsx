@@ -4,20 +4,25 @@ import { Link, useNavigate } from "react-router-dom";
 import { API_URL } from "../api/client";
 import { useAuth } from "../auth";
 import { DEMO, REPO_URL } from "../config";
+import { productionHeldoutAccuracy } from "../evaluation";
 import { useSlowHint, WAKING_UP } from "../useSlowHint";
+
+const accuracy = productionHeldoutAccuracy();
 
 const STEPS = [
   {
-    title: "Exact numbers from the database",
-    body: "Response counts and daily participation come straight from PostgreSQL. No AI is involved, so they are always exact.",
+    title: "Accurate counts",
+    body: "Response totals and participation trends come straight from the database, never from AI.",
   },
   {
-    title: "AI labels, counted in code",
-    body: "The model must return JSON that matches a strict schema: a sentiment and up to three topics for every response. Totals are counted from those labels, never copied from the model's own summary.",
+    title: "Every comment classified",
+    body: "AI tags each comment by sentiment and topic. Totals are calculated from those tags, so every number traces back to real responses.",
   },
   {
-    title: "Measured against human labels",
-    body: "60 hand-labeled responses, including a held-out survey kept out of prompt design. Accuracy, Cohen's kappa, topic F1 and run-to-run consistency for every prompt version.",
+    title: "Tested against human review",
+    body:
+      "The AI was checked against 60 comments labeled by hand, including a survey kept aside for a fair test." +
+      (accuracy === null ? "" : ` Accuracy on unseen data: ${Math.round(accuracy * 100)}%.`),
   },
 ];
 
@@ -45,11 +50,11 @@ export default function Home() {
   return (
     <div className="home">
       <section className="hero">
-        <p className="eyebrow">Civic feedback · LLM analysis · evaluation</p>
-        <h1>Turn citizen feedback into a report officials can check</h1>
+        <p className="eyebrow">Public feedback · AI analysis · Evaluation</p>
+        <h1>From citizen feedback to decisions officials can trust</h1>
         <p className="lead">
-          Residents comment on a government proposal. An LLM labels every comment and drafts an advisory decision
-          report, and the project measures how far that report can be trusted.
+          Residents comment on a government proposal. CivicPulse summarizes what they said, highlights their main concerns, and
+          measures how accurate its AI really is.
         </p>
 
         <div className="actions">
@@ -59,11 +64,11 @@ export default function Home() {
             </Link>
           ) : DEMO ? (
             <button type="button" className="button primary" onClick={tryDemo} disabled={busy}>
-              {busy ? "Signing in…" : "Try the demo as an official"}
+              {busy ? "Signing in…" : "Try the live demo"}
             </button>
           ) : null}
           <Link className="button" to="/evaluation">
-            How the AI is evaluated
+            See how the AI is tested
           </Link>
         </div>
         {DEMO && !user && <p className="hint">Read-only demo account. No sign-up needed.</p>}
@@ -84,6 +89,7 @@ export default function Home() {
           </article>
         ))}
       </section>
+      <p className="notice home-advisory">AI recommendations are advisory. Officials make the final decision.</p>
 
       <section className="stack">
         <h2>Under the hood</h2>

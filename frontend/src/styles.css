@@ -305,6 +305,10 @@ code {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 16px;
+  margin: 16px 0 0;
+}
+
+.notice.home-advisory {
   margin: 16px 0 48px;
 }
 

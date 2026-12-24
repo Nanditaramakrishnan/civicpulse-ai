@@ -42,4 +42,11 @@ export interface VersionResult {
   splits: Partial<Record<SplitName, SplitResult>>;
 }
 
-export const EVALUATION = raw as { runs_per_survey: number; versions: VersionResult[] };
+export const EVALUATION = raw as { production_prompt: string; runs_per_survey: number; versions: VersionResult[] };
+
+/** Held-out sentiment accuracy of the prompt officials use, or null until all its runs are in. */
+export function productionHeldoutAccuracy(): number | null {
+  const version = EVALUATION.versions.find((v) => v.prompt_version === EVALUATION.production_prompt);
+  const heldout = version?.splits.heldout;
+  return heldout?.complete ? heldout.sentiment_accuracy : null;
+}

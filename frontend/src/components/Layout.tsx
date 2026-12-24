@@ -48,7 +48,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <footer className="footer">
-        All survey data in the demo is invented. AI output is advisory; decisions stay with people.
+        All survey data in the demo is invented.
       </footer>
     </div>
   );

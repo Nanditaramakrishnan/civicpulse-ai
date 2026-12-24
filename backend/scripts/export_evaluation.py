@@ -14,6 +14,7 @@ from pathlib import Path
 
 from evaluation.run_eval import RESULTS_DIR
 from evaluation.testset import SPLITS
+from llm.prompt import PROMPT_VERSION
 
 OUTPUT = Path(__file__).resolve().parents[2] / "frontend" / "src" / "data" / "evaluation.json"
 # A prompt version's split counts as complete when every survey has this many successful runs.
@@ -59,7 +60,9 @@ def render(results_dir: Path = RESULTS_DIR) -> str:
                 "splits": {name: _split(raw["splits"][name]) for name in SPLITS if name in raw["splits"]},
             }
         )
-    return json.dumps({"runs_per_survey": RUNS_PER_SURVEY, "versions": versions}, indent=2, sort_keys=True) + "\n"
+    # The prompt officials' analyses use, so the website can quote its scores.
+    data = {"production_prompt": PROMPT_VERSION, "runs_per_survey": RUNS_PER_SURVEY, "versions": versions}
+    return json.dumps(data, indent=2, sort_keys=True) + "\n"
 
 
 def main() -> int:
