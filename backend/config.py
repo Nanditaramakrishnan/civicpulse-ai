@@ -69,6 +69,9 @@ class Settings(BaseSettings):
     guest_accounts_per_day: int = Field(default=300, ge=1)
     visitor_responses_per_day: int = Field(default=100, ge=1)
     visitor_text_max_chars: int = Field(default=500, ge=1)
+    # Reset the demo to its seeded state on the first request of each UTC day
+    # (services/demo_cleanup.py). The test suite turns it off.
+    demo_daily_reset: bool = True
     # Header holding the visitor's real address, set by a proxy the visitor can't
     # bypass. Render sits behind Cloudflare, which always overwrites
     # CF-Connecting-IP; X-Forwarded-For is passed through as sent, so it can be

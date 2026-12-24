@@ -464,3 +464,14 @@ The page can show "2 of 3 left today" before anyone clicks, instead of only fail
 
 **Only one analysis of a survey runs at a time; a second request gets 409 "already being analysed".**
 An analysis takes a minute or two, and two visitors clicking together would otherwise both call the AI and use two of the day's three analyses. The API runs as one process, so an in-memory set is enough. Rejected a database advisory lock: the analysis commits before the slow AI call, which would release a transaction-level lock, and a session-level one stays tied to a pooled connection.
+
+## Step 27: Daily demo cleanup (Phase F)
+
+**Each day the demo returns to its seeded state: guest accounts and their answers, decisions on demo surveys, and AI reports on demo surveys made after the seeded one are removed.**
+Visitors add answers, reports and decisions to a shared demo, so without a reset it would fill with test data and offensive text would stay. Reports and decisions have to go too: a report built on deleted answers would show them as "withdrawn" and its drill-down would have gaps. The seeded report is each demo survey's first successful report, so it's recognised without an extra column. Sample citizens and their answers, real officials' surveys and evaluation runs are never touched.
+
+**Only activity from before today (UTC) is removed, so a visitor in the middle of the demo isn't affected.**
+A visitor whose session crosses midnight UTC loses it, which is rare and acceptable for a demo.
+
+**It runs on the first request of each UTC day, not on a schedule.**
+Render's free plan has no scheduled jobs and the server sleeps when idle. The server remembers it has cleaned up today, so later requests don't touch the database. A PostgreSQL advisory lock keeps two simultaneous requests from both running it, and running it twice deletes nothing. A failed cleanup is logged and retried after five minutes; it never fails the visitor's request. Rejected a nightly GitHub Action, which needs a secret shared between GitHub and Render to call a protected endpoint.

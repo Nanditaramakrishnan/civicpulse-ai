@@ -27,6 +27,9 @@ os.environ["DB_NAME"] = TEST_DB_NAME
 # Tests never call a real LLM (no network, no cost), whatever backend/.env says.
 os.environ["LLM_PROVIDER"] = "fake"
 os.environ["APP_ENV"] = "test"
+# The daily demo reset would run on its own connection, outside each test's
+# rolled-back transaction; tests call services/demo_cleanup.py directly instead.
+os.environ["DEMO_DAILY_RESET"] = "false"
 get_settings.cache_clear()
 
 from alembic import command  # noqa: E402
