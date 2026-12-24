@@ -369,6 +369,95 @@
         "title": "DailyCountRead",
         "type": "object"
       },
+      "DecisionCreate": {
+        "additionalProperties": false,
+        "properties": {
+          "outcome": {
+            "$ref": "#/components/schemas/DecisionOutcome"
+          },
+          "reason": {
+            "maxLength": 500,
+            "minLength": 1,
+            "title": "Reason",
+            "type": "string"
+          }
+        },
+        "required": [
+          "outcome",
+          "reason"
+        ],
+        "title": "DecisionCreate",
+        "type": "object"
+      },
+      "DecisionOutcome": {
+        "description": "An official's final decision on a survey's proposal.",
+        "enum": [
+          "approve",
+          "approve_with_changes",
+          "reject"
+        ],
+        "title": "DecisionOutcome",
+        "type": "string"
+      },
+      "DecisionRead": {
+        "properties": {
+          "analysis_report_id": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the AI report the official had when deciding; null if none",
+            "title": "Analysis Report Id"
+          },
+          "decided_at": {
+            "format": "date-time",
+            "title": "Decided At",
+            "type": "string"
+          },
+          "id": {
+            "title": "Id",
+            "type": "integer"
+          },
+          "outcome": {
+            "$ref": "#/components/schemas/DecisionOutcome"
+          },
+          "reason": {
+            "title": "Reason",
+            "type": "string"
+          },
+          "report_was_current": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "whether that report still matched the responses when the decision was made; null if no report",
+            "title": "Report Was Current"
+          },
+          "survey_id": {
+            "title": "Survey Id",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "id",
+          "survey_id",
+          "outcome",
+          "reason",
+          "decided_at",
+          "analysis_report_id",
+          "report_was_current"
+        ],
+        "title": "DecisionRead",
+        "type": "object"
+      },
       "DecisionReport": {
         "additionalProperties": false,
         "properties": {
@@ -2108,6 +2197,114 @@
         "summary": "Survey Analytics",
         "tags": [
           "analytics"
+        ]
+      }
+    },
+    "/surveys/{survey_id}/decisions": {
+      "get": {
+        "description": "Government only. Newest first; the first is the survey's current decision.",
+        "operationId": "list_decisions_surveys__survey_id__decisions_get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "items": {
+                    "$ref": "#/components/schemas/DecisionRead"
+                  },
+                  "title": "Response List Decisions Surveys  Survey Id  Decisions Get",
+                  "type": "array"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "List Decisions",
+        "tags": [
+          "decisions"
+        ]
+      },
+      "post": {
+        "description": "The survey's owner records the final decision: approve, approve with changes, or reject.\n\nEvery decision is kept; the newest is the survey's decision. It notes the latest\nAI report and whether it was still current, since the AI's signal is only advisory.",
+        "operationId": "record_decision_surveys__survey_id__decisions_post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "survey_id",
+            "required": true,
+            "schema": {
+              "title": "Survey Id",
+              "type": "integer"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/DecisionCreate"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/DecisionRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Record Decision",
+        "tags": [
+          "decisions"
         ]
       }
     },

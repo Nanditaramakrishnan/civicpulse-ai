@@ -442,3 +442,11 @@ The per-address count lives in memory, which is enough for one server process an
 
 **Responses carry `from_visitor`, so officials can tell a visitor's answer from the sample data.**
 It says only that a visitor wrote it, not which one, so officials still can't see who wrote what.
+
+## Step 25: Recording decisions (Phase F)
+
+**Officials record a final decision on a survey: approve, approve with changes, or reject, with a short reason (up to 500 characters).**
+The AI's decision signal is advisory; the decision itself belongs to a person, so it's stored separately and never filled in by the model. Only the survey's owner can decide, and not on a draft. Open surveys can be decided, because the demo's open survey needs it. Rejected letting any official decide on any survey.
+
+**Every decision is kept, newest first, and each records which AI report the official had and whether it still matched the responses.**
+A history means a changed decision leaves a trace, and many demo visitors can decide on the same survey without overwriting each other silently. Whether the report was current can't be worked out later, once responses change, so it's saved at the moment of deciding. A decision without any report is allowed and recorded as such. Rejected one editable decision per survey, which would lose the trail.

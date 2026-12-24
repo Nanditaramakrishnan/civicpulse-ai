@@ -241,6 +241,33 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/surveys/{survey_id}/decisions": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List Decisions
+         * @description Government only. Newest first; the first is the survey's current decision.
+         */
+        get: operations["list_decisions_surveys__survey_id__decisions_get"];
+        put?: never;
+        /**
+         * Record Decision
+         * @description The survey's owner records the final decision: approve, approve with changes, or reject.
+         *
+         *     Every decision is kept; the newest is the survey's decision. It notes the latest
+         *     AI report and whether it was still current, since the AI's signal is only advisory.
+         */
+        post: operations["record_decision_surveys__survey_id__decisions_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/surveys/{survey_id}/responses": {
         parameters: {
             query?: never;
@@ -561,6 +588,43 @@ export interface components {
             date: string;
             /** Responses */
             responses: number;
+        };
+        /** DecisionCreate */
+        DecisionCreate: {
+            outcome: components["schemas"]["DecisionOutcome"];
+            /** Reason */
+            reason: string;
+        };
+        /**
+         * DecisionOutcome
+         * @description An official's final decision on a survey's proposal.
+         * @enum {string}
+         */
+        DecisionOutcome: "approve" | "approve_with_changes" | "reject";
+        /** DecisionRead */
+        DecisionRead: {
+            /**
+             * Analysis Report Id
+             * @description the AI report the official had when deciding; null if none
+             */
+            analysis_report_id: number | null;
+            /**
+             * Decided At
+             * Format: date-time
+             */
+            decided_at: string;
+            /** Id */
+            id: number;
+            outcome: components["schemas"]["DecisionOutcome"];
+            /** Reason */
+            reason: string;
+            /**
+             * Report Was Current
+             * @description whether that report still matched the responses when the decision was made; null if no report
+             */
+            report_was_current: boolean | null;
+            /** Survey Id */
+            survey_id: number;
         };
         /** DecisionReport */
         DecisionReport: {
@@ -1396,6 +1460,72 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["SurveyAnalyticsRead"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    list_decisions_surveys__survey_id__decisions_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                survey_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionRead"][];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    record_decision_surveys__survey_id__decisions_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                survey_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DecisionCreate"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["DecisionRead"];
                 };
             };
             /** @description Validation Error */

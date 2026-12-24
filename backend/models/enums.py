@@ -33,6 +33,14 @@ class AnalysisErrorType(StrEnum):
     PROVIDER_ERROR = "provider_error"  # auth, quota, network, bad request...
 
 
+class DecisionOutcome(StrEnum):
+    """An official's final decision on a survey's proposal."""
+
+    APPROVE = "approve"
+    APPROVE_WITH_CHANGES = "approve_with_changes"
+    REJECT = "reject"
+
+
 def enum_values(enum_cls: type[StrEnum]) -> list[str]:
     """Store enum *values* ("citizen") in the database, not member names ("CITIZEN")."""
     return [member.value for member in enum_cls]

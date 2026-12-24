@@ -51,7 +51,9 @@ def spec(key="parks", texts=("I support this, safer roads", "Against it, waste o
 
 
 def eval_rows(db):
-    return list(db.scalars(select(AnalysisReport).where(AnalysisReport.purpose == AnalysisPurpose.EVALUATION)))
+    # Ordered: without ORDER BY, PostgreSQL may return rows in any order.
+    query = select(AnalysisReport).where(AnalysisReport.purpose == AnalysisPurpose.EVALUATION).order_by(AnalysisReport.id)
+    return list(db.scalars(query))
 
 
 # ---------------------------------------------------------------- loading
