@@ -1,6 +1,9 @@
 """Run and store AI analyses of a survey."""
 
+import threading
 from collections import Counter
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import UTC, datetime, timedelta
 
@@ -94,6 +97,44 @@ def runs_today(db: Session, now: datetime | None = None) -> int:
         .select_from(AnalysisReport)
         .where(AnalysisReport.purpose == AnalysisPurpose.API, AnalysisReport.created_at >= start)
     )
+
+
+@dataclass(frozen=True)
+class DailyUsage:
+    limit: int | None  # None: no limit
+    used: int
+    remaining: int | None
+    resets_at: datetime
+
+
+def daily_usage(db: Session, limit: int | None, now: datetime | None = None) -> DailyUsage:
+    now = now or datetime.now(UTC)
+    used = runs_today(db, now)
+    remaining = None if limit is None else max(0, limit - used)
+    return DailyUsage(limit, used, remaining, _start_of_utc_day(now) + timedelta(days=1))
+
+
+class AnalysisAlreadyRunningError(Exception):
+    pass
+
+
+# Surveys with an analysis in progress. The API is one process, so memory is enough;
+# without this, two clicks at once would both call the AI before either is stored.
+_running: set[int] = set()
+_running_lock = threading.Lock()
+
+
+@contextmanager
+def one_at_a_time(survey_id: int) -> Iterator[None]:
+    with _running_lock:
+        if survey_id in _running:
+            raise AnalysisAlreadyRunningError(survey_id)
+        _running.add(survey_id)
+    try:
+        yield
+    finally:
+        with _running_lock:
+            _running.discard(survey_id)
 
 
 def check_daily_limit(db: Session, limit: int | None, now: datetime | None = None) -> None:

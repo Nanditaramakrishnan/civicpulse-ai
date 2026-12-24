@@ -28,6 +28,7 @@ app.include_router(users.router)
 app.include_router(surveys.router)
 app.include_router(responses.router)
 app.include_router(analysis.router)
+app.include_router(analysis.quota_router)
 app.include_router(analytics.router)
 app.include_router(decisions.router)
 

@@ -30,8 +30,17 @@ _credentials_error = HTTPException(
 )
 
 
-# Methods that never change data. Anything else from a demo account is refused.
+# Methods that never change data. Anything else from a demo account is refused,
+# except the writes below.
 READ_ONLY_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
+# The demo official may run an analysis and record a decision, so visitors can try
+# the official's side. Each endpoint limits the demo account to its own surveys.
+DEMO_ALLOWED_WRITES = frozenset(
+    {
+        ("POST", "/surveys/{survey_id}/analysis"),
+        ("POST", "/surveys/{survey_id}/decisions"),
+    }
+)
 
 
 def get_current_user(request: Request, token: Annotated[str, Depends(oauth2_scheme)], db: DbSession) -> User:
@@ -46,7 +55,9 @@ def get_current_user(request: Request, token: Annotated[str, Depends(oauth2_sche
     # here, in the one dependency every authenticated endpoint uses, so new
     # endpoints are covered without remembering to add a check.
     if user.is_demo and request.method not in READ_ONLY_METHODS:
-        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="The demo account is read-only")
+        route = getattr(request.scope.get("route"), "path", None)  # e.g. "/surveys/{survey_id}/analysis"
+        if (request.method, route) not in DEMO_ALLOWED_WRITES:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, detail="The demo account is read-only")
     return user
 
 

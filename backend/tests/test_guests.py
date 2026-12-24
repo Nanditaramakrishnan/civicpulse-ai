@@ -172,7 +172,7 @@ def test_edits_follow_the_same_rules(client, demo_survey):
     assert answer(client, headers, demo_survey).status_code == 201
     edit = client.put(f"/surveys/{demo_survey.id}/responses/me", json={"response_text": "See www.spam.example"}, headers=headers)
     assert edit.status_code == 422
-    assert edit.json()["detail"] == "Links and email addresses aren't allowed in demo answers."
+    assert edit.json()["detail"] == "Links and email addresses aren't allowed in the demo."
 
 
 # ---------------------------------------------------------------- text rules

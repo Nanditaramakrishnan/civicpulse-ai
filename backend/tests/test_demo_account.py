@@ -3,6 +3,7 @@
 import pytest
 from sqlalchemy import func, select
 
+from deps import DEMO_ALLOWED_WRITES
 from main import app
 from models import AnalysisReport, Survey, User
 from models.enums import SurveyStatus, UserRole
@@ -40,16 +41,23 @@ def _authenticated_write_routes():
 
 
 WRITE_ROUTES = sorted(_authenticated_write_routes())
+REFUSED_ROUTES = [route for route in WRITE_ROUTES if route not in DEMO_ALLOWED_WRITES]
 
 
 def test_write_routes_were_found():
     # Guards the parametrized test below against silently checking nothing.
-    assert ("POST", "/surveys") in WRITE_ROUTES
-    assert ("POST", "/surveys/{survey_id}/analysis") in WRITE_ROUTES
-    assert ("DELETE", "/users/me") in WRITE_ROUTES
+    assert ("POST", "/surveys") in REFUSED_ROUTES
+    assert ("DELETE", "/users/me") in REFUSED_ROUTES
+    assert len(REFUSED_ROUTES) == len(WRITE_ROUTES) - 2
 
 
-@pytest.mark.parametrize(("method", "path"), WRITE_ROUTES)
+def test_only_analysis_and_decisions_are_allowed_and_both_exist():
+    # A typo in the allow-list would silently allow nothing (or something else).
+    assert DEMO_ALLOWED_WRITES == {("POST", "/surveys/{survey_id}/analysis"), ("POST", "/surveys/{survey_id}/decisions")}
+    assert DEMO_ALLOWED_WRITES <= set(WRITE_ROUTES)
+
+
+@pytest.mark.parametrize(("method", "path"), REFUSED_ROUTES)
 def test_every_write_route_refuses_the_demo_account(client, demo_headers, survey, method, path):
     url = path.replace("{survey_id}", str(survey.id)).replace("{user_id}", "1")
     response = client.request(method, url, headers=demo_headers, json={})

@@ -63,6 +63,52 @@
         "title": "AnalysisErrorType",
         "type": "string"
       },
+      "AnalysisQuotaRead": {
+        "description": "Officials' AI analyses today (UTC). Reused reports don't count.",
+        "properties": {
+          "limit": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "analyses allowed per day; null if unlimited",
+            "title": "Limit"
+          },
+          "remaining": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "null if unlimited",
+            "title": "Remaining"
+          },
+          "resets_at": {
+            "format": "date-time",
+            "title": "Resets At",
+            "type": "string"
+          },
+          "used": {
+            "title": "Used",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit",
+          "used",
+          "remaining",
+          "resets_at"
+        ],
+        "title": "AnalysisQuotaRead",
+        "type": "object"
+      },
       "AnalysisRead": {
         "description": "A successful analysis as shown to officials.",
         "properties": {
@@ -1501,6 +1547,33 @@
           }
         },
         "summary": "Root"
+      }
+    },
+    "/analysis/quota": {
+      "get": {
+        "description": "Government only. AI analyses used today and left before the daily limit resets (00:00 UTC).",
+        "operationId": "analysis_quota_analysis_quota_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AnalysisQuotaRead"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "security": [
+          {
+            "OAuth2PasswordBearer": []
+          }
+        ],
+        "summary": "Analysis Quota",
+        "tags": [
+          "analysis"
+        ]
       }
     },
     "/analytics/overview": {

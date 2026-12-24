@@ -116,11 +116,11 @@ def _is_offensive(text: str) -> bool:
 
 def check_visitor_text(text: str, limits: VisitorLimits) -> None:
     if len(text) > limits.max_chars:
-        raise VisitorTextRejectedError(f"Demo answers can be at most {limits.max_chars} characters.")
+        raise VisitorTextRejectedError(f"Text in the demo can be at most {limits.max_chars} characters.")
     if _LINK.search(text):
-        raise VisitorTextRejectedError("Links and email addresses aren't allowed in demo answers.")
+        raise VisitorTextRejectedError("Links and email addresses aren't allowed in the demo.")
     if _is_offensive(text):
-        raise VisitorTextRejectedError("Please keep it civil: your answer contains a word the demo doesn't accept.")
+        raise VisitorTextRejectedError("Please keep it civil: your text contains a word the demo doesn't accept.")
 
 
 # ---------------------------------------------------------------- submitting

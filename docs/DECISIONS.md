@@ -450,3 +450,17 @@ The AI's decision signal is advisory; the decision itself belongs to a person, s
 
 **Every decision is kept, newest first, and each records which AI report the official had and whether it still matched the responses.**
 A history means a changed decision leaves a trace, and many demo visitors can decide on the same survey without overwriting each other silently. Whether the report was current can't be worked out later, once responses change, so it's saved at the moment of deciding. A decision without any report is allowed and recorded as such. Rejected one editable decision per survey, which would lose the trail.
+
+## Step 26: The demo official can analyse and decide (Phase F)
+
+**The read-only demo account may make exactly two writes: run an analysis and record a decision, both only on its own surveys.**
+Visitors should try the official's side, not just read it. The exceptions are named routes in the same central check that refuses every other write, so a new endpoint is still refused by default; a test fails if the list changes or names a route that doesn't exist. Ownership is checked by each endpoint: decisions were owner-only already, and analysis is limited to the demo account's own surveys (real officials keep analysing any survey they can see). Rejected a separate "demo official" role, which would duplicate every permission check.
+
+**The demo's decision reasons follow the visitor rules (no links, no offensive words).**
+Every visitor sees them, like visitor answers. Real officials' reasons aren't filtered.
+
+**The demo shares the daily limit of 3 AI analyses, and `GET /analysis/quota` says how many are left and when they reset.**
+The page can show "2 of 3 left today" before anyone clicks, instead of only failing afterwards. Unchanged responses reuse the existing report without counting.
+
+**Only one analysis of a survey runs at a time; a second request gets 409 "already being analysed".**
+An analysis takes a minute or two, and two visitors clicking together would otherwise both call the AI and use two of the day's three analyses. The API runs as one process, so an in-memory set is enough. Rejected a database advisory lock: the analysis commits before the slow AI call, which would release a transaction-level lock, and a session-level one stays tied to a pooled connection.

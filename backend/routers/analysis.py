@@ -6,7 +6,7 @@ from deps import AnalysisDailyLimit, DbSession, GovernmentUser, LLMProviderDep
 from llm.analyzer import AnalysisInputError
 from models import AnalysisReport
 from models.enums import AnalysisErrorType
-from schemas.analysis import AnalysisRead, AnalysisRunRead
+from schemas.analysis import AnalysisQuotaRead, AnalysisRead, AnalysisRunRead
 from services import analysis as analysis_service
 from services import surveys as survey_service
 
@@ -72,8 +72,22 @@ def run_analysis(
     calling the AI. Otherwise the AI is called (201), subject to the daily limit.
     Every attempt is stored, including failures.
     """
+    if user.is_demo:
+        # The public demo account may only analyse its own (demo) surveys.
+        try:
+            survey_service.get_owned_survey(db, survey_id, user)
+        except survey_service.SurveyNotFoundError:
+            raise _NOT_FOUND
+        except survey_service.NotSurveyOwnerError:
+            raise HTTPException(status.HTTP_403_FORBIDDEN, detail="The demo account can only analyse demo surveys")
     try:
-        outcome = analysis_service.analyze_survey(db, survey_id, user, provider, daily_limit=daily_limit)
+        with analysis_service.one_at_a_time(survey_id):
+            outcome = analysis_service.analyze_survey(db, survey_id, user, provider, daily_limit=daily_limit)
+    except analysis_service.AnalysisAlreadyRunningError:
+        raise HTTPException(
+            status.HTTP_409_CONFLICT,
+            detail="This survey is already being analysed. It takes a minute or two; refresh to see the new report.",
+        )
     except survey_service.SurveyNotFoundError:
         raise _NOT_FOUND
     except analysis_service.SurveyNotAnalysableError as exc:
@@ -132,3 +146,13 @@ def analysis_runs(
         )
         for row in rows
     ]
+
+
+quota_router = APIRouter(prefix="/analysis", tags=["analysis"])
+
+
+@quota_router.get("/quota", response_model=AnalysisQuotaRead)
+def analysis_quota(user: GovernmentUser, db: DbSession, daily_limit: AnalysisDailyLimit):
+    """Government only. AI analyses used today and left before the daily limit resets (00:00 UTC)."""
+    usage = analysis_service.daily_usage(db, daily_limit)
+    return AnalysisQuotaRead(limit=usage.limit, used=usage.used, remaining=usage.remaining, resets_at=usage.resets_at)

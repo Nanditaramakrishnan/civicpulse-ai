@@ -21,6 +21,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/analysis/quota": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Analysis Quota
+         * @description Government only. AI analyses used today and left before the daily limit resets (00:00 UTC).
+         */
+        get: operations["analysis_quota_analysis_quota_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/analytics/overview": {
         parameters: {
             query?: never;
@@ -460,6 +480,29 @@ export interface components {
          * @enum {string}
          */
         AnalysisErrorType: "invalid_output" | "refusal" | "transient" | "provider_error";
+        /**
+         * AnalysisQuotaRead
+         * @description Officials' AI analyses today (UTC). Reused reports don't count.
+         */
+        AnalysisQuotaRead: {
+            /**
+             * Limit
+             * @description analyses allowed per day; null if unlimited
+             */
+            limit: number | null;
+            /**
+             * Remaining
+             * @description null if unlimited
+             */
+            remaining: number | null;
+            /**
+             * Resets At
+             * Format: date-time
+             */
+            resets_at: string;
+            /** Used */
+            used: number;
+        };
         /**
          * AnalysisRead
          * @description A successful analysis as shown to officials.
@@ -1034,6 +1077,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": unknown;
+                };
+            };
+        };
+    };
+    analysis_quota_analysis_quota_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AnalysisQuotaRead"];
                 };
             };
         };

@@ -1,6 +1,6 @@
 from datetime import datetime
 
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 
 from models.enums import AnalysisErrorType, AnalysisStatus
 from schemas.report import DecisionReport
@@ -47,3 +47,12 @@ class AnalysisRunRead(BaseModel):
     output_tokens: int | None
     latency_ms: int | None
     transient_retry_count: int
+
+
+class AnalysisQuotaRead(BaseModel):
+    """Officials' AI analyses today (UTC). Reused reports don't count."""
+
+    limit: int | None = Field(description="analyses allowed per day; null if unlimited")
+    used: int
+    remaining: int | None = Field(description="null if unlimited")
+    resets_at: datetime
