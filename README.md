@@ -3,11 +3,32 @@
 Residents comment on a government proposal. An LLM labels every comment and drafts an **advisory** decision report for
 officials, and the project **measures how far that report can be trusted** against hand-written labels.
 
-**Live demo:** [civicpulse-ai-black.vercel.app](https://civicpulse-ai-black.vercel.app) · try both sides, no sign-up: answer a survey as a
-citizen, switch to the official view to see your answer arrive, then generate the AI report and record a decision. Visitor
-activity is cleared daily. The free API server sleeps when idle, so the first request can take up to a minute.
+**Live demo:** [civicpulse-ai-black.vercel.app](https://civicpulse-ai-black.vercel.app). Try both sides, with no sign-up
+(see [How to try it](#how-to-try-it)). The free API server sleeps when idle, so the first request can take up to a minute.
 
 ---
+
+## How to try it
+
+**1. Answer a survey as a citizen.** On the [live site](https://civicpulse-ai-black.vercel.app), choose **Try as a
+citizen**. You get a temporary account (no email or password) and answer the open survey.
+
+<img src="docs/screenshots/demo-citizen.png" alt="The citizen page: the open survey and the visitor's submitted answer, with a button to see it as an official" width="720">
+
+**2. Switch to the official view to see your response arrive.** Choose **See it as an official →**. Your answer is
+counted straight away and highlighted as "Your response", and the AI report is marked Outdated because it no longer
+covers every response.
+
+<img src="docs/screenshots/demo-your-response.png" alt="The official's response list, with the visitor's answer pinned at the top as Your response and not yet in the AI report" width="720">
+
+**3. As the official, generate the AI report and record a decision.** Generate a new report (all visitors share 3 AI
+analyses a day; when they're used up, the latest report stays visible). Then record the decision: approve, approve with
+changes or reject, with a reason. The AI's signal is only advisory.
+
+<img src="docs/screenshots/demo-decision.png" alt="The decision panel: the latest decision with its reason and whether its AI report was up to date, and the form to record a new one" width="720">
+
+Visitor answers, reports and decisions are removed at the start of each UTC day, so every visitor starts from the same
+sample data.
 
 ## What it does
 
@@ -195,5 +216,5 @@ backend/
 frontend/src/
   api/                             typed client (generated from OpenAPI)
   pages/ components/               Home, citizen answer page, Overview, survey detail, Evaluation
-docs/                              DECISIONS.md, LABELING_GUIDE.md
+docs/                              DECISIONS.md, LABELING_GUIDE.md, screenshots/
 ```
