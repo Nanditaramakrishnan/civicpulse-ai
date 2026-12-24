@@ -81,8 +81,12 @@ class Settings(BaseSettings):
     @field_validator("cors_origins", mode="before")
     @classmethod
     def split_origins(cls, value: object) -> object:
+        # A browser's Origin header never ends with "/", so "https://site.app/"
+        # would silently match nothing and every request would fail CORS.
         if isinstance(value, str):
-            return [origin.strip() for origin in value.split(",") if origin.strip()]
+            value = value.split(",")
+        if isinstance(value, list):
+            return [o.strip().rstrip("/") for o in value if isinstance(o, str) and o.strip().rstrip("/")]
         return value
 
 

@@ -1,0 +1,477 @@
+{
+  "runs_per_survey": 3,
+  "versions": [
+    {
+      "model": "gemini-3.8-flash",
+      "prompt_version": "v1",
+      "provider": "gemini",
+      "splits": {
+        "dev": {
+          "complete": true,
+          "confusion": {
+            "mixed": {
+              "mixed": 13,
+              "negative": 11,
+              "neutral": 3
+            },
+            "negative": {
+              "negative": 24
+            },
+            "neutral": {
+              "negative": 6,
+              "neutral": 36
+            },
+            "positive": {
+              "mixed": 3,
+              "neutral": 3,
+              "positive": 36
+            }
+          },
+          "decision_signal_stable": 1.0,
+          "expected_runs": 9,
+          "invalid": 0,
+          "labeled_pairs": 135,
+          "latency_ms_median": 108170,
+          "per_topic": {
+            "accessibility_and_equity": {
+              "f1": 0.6521739130434783,
+              "precision": 0.5357142857142857,
+              "predicted": 28,
+              "recall": 0.8333333333333334,
+              "support": 18
+            },
+            "cost_and_budget": {
+              "f1": 0.8450704225352113,
+              "precision": 0.8571428571428571,
+              "predicted": 35,
+              "recall": 0.8333333333333334,
+              "support": 36
+            },
+            "environment": {
+              "f1": 0.8571428571428571,
+              "precision": 0.75,
+              "predicted": 8,
+              "recall": 1.0,
+              "support": 6
+            },
+            "housing": {
+              "f1": 0.4444444444444444,
+              "precision": 0.3333333333333333,
+              "predicted": 18,
+              "recall": 0.6666666666666666,
+              "support": 9
+            },
+            "other": {
+              "f1": 0.7027027027027026,
+              "precision": 0.8125,
+              "predicted": 16,
+              "recall": 0.6190476190476191,
+              "support": 21
+            },
+            "process_and_trust": {
+              "f1": 0.631578947368421,
+              "precision": 0.46153846153846156,
+              "predicted": 26,
+              "recall": 1.0,
+              "support": 12
+            },
+            "quality_of_life": {
+              "f1": 0.45000000000000007,
+              "precision": 0.2903225806451613,
+              "predicted": 31,
+              "recall": 1.0,
+              "support": 9
+            },
+            "safety": {
+              "f1": 0.7096774193548387,
+              "precision": 0.5789473684210527,
+              "predicted": 19,
+              "recall": 0.9166666666666666,
+              "support": 12
+            },
+            "transport_and_traffic": {
+              "f1": 0.5217391304347826,
+              "precision": 0.35294117647058826,
+              "predicted": 34,
+              "recall": 1.0,
+              "support": 12
+            }
+          },
+          "sentiment_accuracy": 0.8074074074074075,
+          "sentiment_kappa": 0.7406340057636887,
+          "sentiment_stable": 0.9777777777777777,
+          "successful_runs": 9,
+          "surveys": [
+            {
+              "responses": 15,
+              "successful_runs": 3,
+              "title": "Rezone part of Fairview Park for affordable housing"
+            },
+            {
+              "responses": 15,
+              "successful_runs": 3,
+              "title": "Reduce Central Library opening hours"
+            },
+            {
+              "responses": 15,
+              "successful_runs": 3,
+              "title": "Install speed cameras near schools and on major roads"
+            }
+          ],
+          "topic_exact_match": 0.34814814814814815,
+          "topic_micro_f1": 0.6514285714285714,
+          "topics_stable": 0.7111111111111111,
+          "valid_rate": 1.0
+        },
+        "heldout": {
+          "complete": true,
+          "confusion": {
+            "mixed": {
+              "mixed": 9,
+              "neutral": 3
+            },
+            "negative": {
+              "negative": 12,
+              "neutral": 3
+            },
+            "neutral": {
+              "mixed": 3,
+              "neutral": 6
+            },
+            "positive": {
+              "positive": 9
+            }
+          },
+          "decision_signal_stable": 1.0,
+          "expected_runs": 3,
+          "invalid": 0,
+          "labeled_pairs": 45,
+          "latency_ms_median": 68270,
+          "per_topic": {
+            "accessibility_and_equity": {
+              "f1": null,
+              "precision": 0.0,
+              "predicted": 10,
+              "recall": null,
+              "support": 0
+            },
+            "cost_and_budget": {
+              "f1": 0.7741935483870969,
+              "precision": 0.75,
+              "predicted": 16,
+              "recall": 0.8,
+              "support": 15
+            },
+            "environment": {
+              "f1": 0.7272727272727272,
+              "precision": 0.6666666666666666,
+              "predicted": 18,
+              "recall": 0.8,
+              "support": 15
+            },
+            "housing": {
+              "f1": null,
+              "precision": 0.0,
+              "predicted": 3,
+              "recall": null,
+              "support": 0
+            },
+            "local_economy": {
+              "f1": 1.0,
+              "precision": 1.0,
+              "predicted": 3,
+              "recall": 1.0,
+              "support": 3
+            },
+            "other": {
+              "f1": 1.0,
+              "precision": 1.0,
+              "predicted": 3,
+              "recall": 1.0,
+              "support": 3
+            },
+            "process_and_trust": {
+              "f1": 1.0,
+              "precision": 1.0,
+              "predicted": 3,
+              "recall": 1.0,
+              "support": 3
+            },
+            "public_health": {
+              "f1": 0.0,
+              "precision": 0.0,
+              "predicted": 5,
+              "recall": 0.0,
+              "support": 3
+            },
+            "quality_of_life": {
+              "f1": 0.0,
+              "precision": 0.0,
+              "predicted": 12,
+              "recall": 0.0,
+              "support": 3
+            },
+            "safety": {
+              "f1": null,
+              "precision": 0.0,
+              "predicted": 3,
+              "recall": null,
+              "support": 0
+            }
+          },
+          "sentiment_accuracy": 0.8,
+          "sentiment_kappa": 0.7321428571428572,
+          "sentiment_stable": 1,
+          "successful_runs": 3,
+          "surveys": [
+            {
+              "responses": 15,
+              "successful_runs": 3,
+              "title": "Introduce a per-bag fee for household rubbish collection"
+            }
+          ],
+          "topic_exact_match": 0.3333333333333333,
+          "topic_micro_f1": 0.5454545454545454,
+          "topics_stable": 0.8,
+          "valid_rate": 1.0
+        }
+      }
+    },
+    {
+      "model": "gemini-3.8-flash",
+      "prompt_version": "v2",
+      "provider": "gemini",
+      "splits": {
+        "dev": {
+          "complete": false,
+          "confusion": {
+            "mixed": {
+              "mixed": 13,
+              "negative": 6,
+              "neutral": 6
+            },
+            "negative": {
+              "negative": 23
+            },
+            "neutral": {
+              "negative": 4,
+              "neutral": 31
+            },
+            "positive": {
+              "mixed": 2,
+              "neutral": 3,
+              "positive": 32
+            }
+          },
+          "decision_signal_stable": 1.0,
+          "expected_runs": 9,
+          "invalid": 0,
+          "labeled_pairs": 120,
+          "latency_ms_median": 85888.0,
+          "per_topic": {
+            "accessibility_and_equity": {
+              "f1": 0.8333333333333333,
+              "precision": 0.7894736842105263,
+              "predicted": 19,
+              "recall": 0.8823529411764706,
+              "support": 17
+            },
+            "cost_and_budget": {
+              "f1": 0.8571428571428571,
+              "precision": 0.8709677419354839,
+              "predicted": 31,
+              "recall": 0.84375,
+              "support": 32
+            },
+            "environment": {
+              "f1": 0.923076923076923,
+              "precision": 0.8571428571428571,
+              "predicted": 7,
+              "recall": 1.0,
+              "support": 6
+            },
+            "housing": {
+              "f1": 0.46153846153846156,
+              "precision": 0.3333333333333333,
+              "predicted": 18,
+              "recall": 0.75,
+              "support": 8
+            },
+            "other": {
+              "f1": 0.6875,
+              "precision": 0.8461538461538461,
+              "predicted": 13,
+              "recall": 0.5789473684210527,
+              "support": 19
+            },
+            "process_and_trust": {
+              "f1": 0.6875000000000001,
+              "precision": 0.5238095238095238,
+              "predicted": 21,
+              "recall": 1.0,
+              "support": 11
+            },
+            "quality_of_life": {
+              "f1": 0.4864864864864865,
+              "precision": 0.32142857142857145,
+              "predicted": 28,
+              "recall": 1.0,
+              "support": 9
+            },
+            "safety": {
+              "f1": 0.7272727272727273,
+              "precision": 0.5714285714285714,
+              "predicted": 14,
+              "recall": 1.0,
+              "support": 8
+            },
+            "transport_and_traffic": {
+              "f1": 0.5882352941176471,
+              "precision": 0.4166666666666667,
+              "predicted": 24,
+              "recall": 1.0,
+              "support": 10
+            }
+          },
+          "sentiment_accuracy": 0.825,
+          "sentiment_kappa": 0.764089121887287,
+          "sentiment_stable": 0.9777777777777777,
+          "successful_runs": 8,
+          "surveys": [
+            {
+              "responses": 15,
+              "successful_runs": 3,
+              "title": "Rezone part of Fairview Park for affordable housing"
+            },
+            {
+              "responses": 15,
+              "successful_runs": 3,
+              "title": "Reduce Central Library opening hours"
+            },
+            {
+              "responses": 15,
+              "successful_runs": 2,
+              "title": "Install speed cameras near schools and on major roads"
+            }
+          ],
+          "topic_exact_match": 0.4666666666666667,
+          "topic_micro_f1": 0.6983050847457626,
+          "topics_stable": 0.7555555555555555,
+          "valid_rate": 1.0
+        },
+        "heldout": {
+          "complete": true,
+          "confusion": {
+            "mixed": {
+              "mixed": 9,
+              "neutral": 3
+            },
+            "negative": {
+              "negative": 12,
+              "neutral": 3
+            },
+            "neutral": {
+              "mixed": 3,
+              "neutral": 6
+            },
+            "positive": {
+              "positive": 9
+            }
+          },
+          "decision_signal_stable": 1.0,
+          "expected_runs": 3,
+          "invalid": 0,
+          "labeled_pairs": 45,
+          "latency_ms_median": 103427,
+          "per_topic": {
+            "accessibility_and_equity": {
+              "f1": null,
+              "precision": 0.0,
+              "predicted": 10,
+              "recall": null,
+              "support": 0
+            },
+            "cost_and_budget": {
+              "f1": 0.8000000000000002,
+              "precision": 0.8,
+              "predicted": 15,
+              "recall": 0.8,
+              "support": 15
+            },
+            "environment": {
+              "f1": 0.7500000000000001,
+              "precision": 0.7058823529411765,
+              "predicted": 17,
+              "recall": 0.8,
+              "support": 15
+            },
+            "housing": {
+              "f1": null,
+              "precision": 0.0,
+              "predicted": 3,
+              "recall": null,
+              "support": 0
+            },
+            "local_economy": {
+              "f1": 1.0,
+              "precision": 1.0,
+              "predicted": 3,
+              "recall": 1.0,
+              "support": 3
+            },
+            "other": {
+              "f1": 0.8,
+              "precision": 1.0,
+              "predicted": 2,
+              "recall": 0.6666666666666666,
+              "support": 3
+            },
+            "process_and_trust": {
+              "f1": 1.0,
+              "precision": 1.0,
+              "predicted": 3,
+              "recall": 1.0,
+              "support": 3
+            },
+            "public_health": {
+              "f1": 0.0,
+              "precision": 0.0,
+              "predicted": 3,
+              "recall": 0.0,
+              "support": 3
+            },
+            "quality_of_life": {
+              "f1": 0.0,
+              "precision": 0.0,
+              "predicted": 11,
+              "recall": 0.0,
+              "support": 3
+            },
+            "safety": {
+              "f1": null,
+              "precision": 0.0,
+              "predicted": 4,
+              "recall": null,
+              "support": 0
+            }
+          },
+          "sentiment_accuracy": 0.8,
+          "sentiment_kappa": 0.7321428571428572,
+          "sentiment_stable": 1,
+          "successful_runs": 3,
+          "surveys": [
+            {
+              "responses": 15,
+              "successful_runs": 3,
+              "title": "Introduce a per-bag fee for household rubbish collection"
+            }
+          ],
+          "topic_exact_match": 0.3333333333333333,
+          "topic_micro_f1": 0.5517241379310346,
+          "topics_stable": 0.8,
+          "valid_rate": 1.0
+        }
+      }
+    }
+  ]
+}

@@ -14,6 +14,7 @@ fingerprint matches the current test set are scored.
 
 import argparse
 import json
+import math
 import re
 import secrets
 import sys
@@ -21,6 +22,7 @@ import time
 from collections import defaultdict
 from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
+from decimal import ROUND_HALF_UP, Decimal
 from functools import cache
 from pathlib import Path
 
@@ -346,12 +348,16 @@ def build_reports(db: Session, seeded: list[SeededSurvey]) -> list[EvaluationRep
 # ---------------------------------------------------------------- output
 
 
+# Round half up, like the Evaluation page (JavaScript's Math.round and toFixed), so an
+# 82.5% accuracy reads 83% everywhere. Python's own formatting rounds half to even.
 def _pct(x: float | None) -> str:
-    return "n/a" if x is None else f"{x:.0%}"
+    return "n/a" if x is None else f"{math.floor(x * 100 + 0.5)}%"
 
 
 def _num(x: float | None, digits: int = 2) -> str:
-    return "n/a" if x is None else f"{x:.{digits}f}"
+    if x is None:
+        return "n/a"
+    return str(Decimal(x).quantize(Decimal(1).scaleb(-digits), rounding=ROUND_HALF_UP))
 
 
 def _stability(s: Stability | None) -> str:

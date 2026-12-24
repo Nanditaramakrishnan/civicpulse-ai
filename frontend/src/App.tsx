@@ -2,11 +2,11 @@ import { Route, Routes } from "react-router-dom";
 
 import { RequireOfficial } from "./auth";
 import Layout from "./components/Layout";
+import Evaluation from "./pages/Evaluation";
 import Home from "./pages/Home";
 import Login from "./pages/Login";
 import NotFound from "./pages/NotFound";
 import Overview from "./pages/Overview";
-import Placeholder from "./pages/Placeholder";
 import SurveyDetail from "./pages/SurveyDetail";
 
 export default function App() {
@@ -15,7 +15,7 @@ export default function App() {
       <Route element={<Layout />}>
         <Route index element={<Home />} />
         <Route path="login" element={<Login />} />
-        <Route path="evaluation" element={<Placeholder title="Evaluation" />} />
+        <Route path="evaluation" element={<Evaluation />} />
         <Route
           path="overview"
           element={

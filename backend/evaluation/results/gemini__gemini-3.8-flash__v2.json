@@ -1,0 +1,891 @@
+{
+  "provider": "gemini",
+  "model": "gemini-3.8-flash",
+  "prompt_version": "v2",
+  "splits": {
+    "dev": {
+      "validity": {
+        "valid": 8,
+        "invalid": 0,
+        "refusals": 0,
+        "excluded_transient": 24,
+        "excluded_provider_error": 0,
+        "transient_retries": 102,
+        "rate": 1.0
+      },
+      "agreement": {
+        "pairs": 120,
+        "sentiment_accuracy": 0.825,
+        "sentiment_kappa": 0.764089121887287,
+        "confusion": {
+          "mixed": {
+            "mixed": 13,
+            "negative": 6,
+            "neutral": 6
+          },
+          "negative": {
+            "negative": 23
+          },
+          "neutral": {
+            "negative": 4,
+            "neutral": 31
+          },
+          "positive": {
+            "mixed": 2,
+            "neutral": 3,
+            "positive": 32
+          }
+        },
+        "topic_exact_match": 0.4666666666666667,
+        "topic_mean_jaccard": 0.6597222222222222,
+        "topic_micro_f1": 0.6983050847457626,
+        "topic_macro_f1": 0.6946762314409374,
+        "per_topic": {
+          "accessibility_and_equity": {
+            "precision": 0.7894736842105263,
+            "recall": 0.8823529411764706,
+            "f1": 0.8333333333333333,
+            "support": 17,
+            "predicted": 19
+          },
+          "cost_and_budget": {
+            "precision": 0.8709677419354839,
+            "recall": 0.84375,
+            "f1": 0.8571428571428571,
+            "support": 32,
+            "predicted": 31
+          },
+          "environment": {
+            "precision": 0.8571428571428571,
+            "recall": 1.0,
+            "f1": 0.923076923076923,
+            "support": 6,
+            "predicted": 7
+          },
+          "housing": {
+            "precision": 0.3333333333333333,
+            "recall": 0.75,
+            "f1": 0.46153846153846156,
+            "support": 8,
+            "predicted": 18
+          },
+          "other": {
+            "precision": 0.8461538461538461,
+            "recall": 0.5789473684210527,
+            "f1": 0.6875,
+            "support": 19,
+            "predicted": 13
+          },
+          "process_and_trust": {
+            "precision": 0.5238095238095238,
+            "recall": 1.0,
+            "f1": 0.6875000000000001,
+            "support": 11,
+            "predicted": 21
+          },
+          "quality_of_life": {
+            "precision": 0.32142857142857145,
+            "recall": 1.0,
+            "f1": 0.4864864864864865,
+            "support": 9,
+            "predicted": 28
+          },
+          "safety": {
+            "precision": 0.5714285714285714,
+            "recall": 1.0,
+            "f1": 0.7272727272727273,
+            "support": 8,
+            "predicted": 14
+          },
+          "transport_and_traffic": {
+            "precision": 0.4166666666666667,
+            "recall": 1.0,
+            "f1": 0.5882352941176471,
+            "support": 10,
+            "predicted": 24
+          }
+        }
+      },
+      "consistency": {
+        "rows": 45,
+        "sentiment_unanimous": 0.9777777777777777,
+        "sentiment_pairwise": 0.9809523809523809,
+        "topics_unanimous": 0.7555555555555555,
+        "topics_pairwise_jaccard": 0.8984126984126984,
+        "unstable_rows": [
+          [
+            "rezoning",
+            4
+          ]
+        ]
+      },
+      "usage": {
+        "calls": 8,
+        "latency_ms_median": 85888.0,
+        "latency_ms_max": 315069,
+        "input_tokens_mean": 1030.125,
+        "output_tokens_mean": 1519.875,
+        "total_tokens": 20400
+      },
+      "surveys": [
+        {
+          "key": "rezoning",
+          "title": "Rezone part of Fairview Park for affordable housing",
+          "split": "dev",
+          "responses": 15,
+          "validity": {
+            "valid": 3,
+            "invalid": 0,
+            "refusals": 0,
+            "excluded_transient": 4,
+            "excluded_provider_error": 0,
+            "transient_retries": 19,
+            "rate": 1.0
+          },
+          "successful_runs": 3,
+          "agreement": {
+            "pairs": 45,
+            "sentiment_accuracy": 0.8444444444444444,
+            "sentiment_kappa": 0.7933070866141733,
+            "confusion": {
+              "mixed": {
+                "mixed": 8,
+                "negative": 1,
+                "neutral": 3
+              },
+              "negative": {
+                "negative": 9
+              },
+              "neutral": {
+                "neutral": 9
+              },
+              "positive": {
+                "neutral": 3,
+                "positive": 12
+              }
+            },
+            "topic_exact_match": 0.6222222222222222,
+            "topic_mean_jaccard": 0.7518518518518519,
+            "topic_micro_f1": 0.761904761904762,
+            "topic_macro_f1": 0.8080919080919081,
+            "per_topic": {
+              "cost_and_budget": {
+                "precision": 1.0,
+                "recall": 0.4444444444444444,
+                "f1": 0.6153846153846153,
+                "support": 9,
+                "predicted": 4
+              },
+              "environment": {
+                "precision": 0.8571428571428571,
+                "recall": 1.0,
+                "f1": 0.923076923076923,
+                "support": 6,
+                "predicted": 7
+              },
+              "housing": {
+                "precision": 0.3333333333333333,
+                "recall": 1.0,
+                "f1": 0.5,
+                "support": 6,
+                "predicted": 18
+              },
+              "other": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 6,
+                "predicted": 6
+              },
+              "process_and_trust": {
+                "precision": 0.6666666666666666,
+                "recall": 1.0,
+                "f1": 0.8,
+                "support": 6,
+                "predicted": 9
+              },
+              "quality_of_life": {
+                "precision": 0.6923076923076923,
+                "recall": 1.0,
+                "f1": 0.8181818181818181,
+                "support": 9,
+                "predicted": 13
+              },
+              "transport_and_traffic": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 3,
+                "predicted": 3
+              }
+            }
+          },
+          "consistency": {
+            "rows": 15,
+            "sentiment_unanimous": 0.9333333333333333,
+            "sentiment_pairwise": 0.9555555555555556,
+            "topics_unanimous": 0.8,
+            "topics_pairwise_jaccard": 0.9407407407407408,
+            "unstable_rows": [
+              4
+            ]
+          },
+          "decision_signal": {
+            "counts": {
+              "proceed_with_changes": 3
+            },
+            "modal": "proceed_with_changes",
+            "modal_share": 1.0
+          },
+          "overall_sentiment": {
+            "counts": {
+              "mixed": 3
+            },
+            "modal": "mixed",
+            "modal_share": 1.0
+          },
+          "confidence": {
+            "counts": {
+              "medium": 3
+            },
+            "modal": "medium",
+            "modal_share": 1.0
+          },
+          "disagreements": [
+            {
+              "row_id": 6,
+              "gold": "positive",
+              "predicted": {
+                "neutral": 3
+              }
+            },
+            {
+              "row_id": 8,
+              "gold": "mixed",
+              "predicted": {
+                "neutral": 3
+              }
+            }
+          ],
+          "usage": {
+            "calls": 3,
+            "latency_ms_median": 206782,
+            "latency_ms_max": 315069,
+            "input_tokens_mean": 1083,
+            "output_tokens_mean": 1414.3333333333333,
+            "total_tokens": 7492
+          }
+        },
+        {
+          "key": "library",
+          "title": "Reduce Central Library opening hours",
+          "split": "dev",
+          "responses": 15,
+          "validity": {
+            "valid": 3,
+            "invalid": 0,
+            "refusals": 0,
+            "excluded_transient": 6,
+            "excluded_provider_error": 0,
+            "transient_retries": 25,
+            "rate": 1.0
+          },
+          "successful_runs": 3,
+          "agreement": {
+            "pairs": 45,
+            "sentiment_accuracy": 0.8666666666666667,
+            "sentiment_kappa": 0.819277108433735,
+            "confusion": {
+              "mixed": {
+                "mixed": 3,
+                "negative": 3,
+                "neutral": 3
+              },
+              "negative": {
+                "negative": 12
+              },
+              "neutral": {
+                "neutral": 12
+              },
+              "positive": {
+                "positive": 12
+              }
+            },
+            "topic_exact_match": 0.5333333333333333,
+            "topic_mean_jaccard": 0.7,
+            "topic_micro_f1": 0.7289719626168225,
+            "topic_macro_f1": 0.6180555555555556,
+            "per_topic": {
+              "accessibility_and_equity": {
+                "precision": 0.8823529411764706,
+                "recall": 1.0,
+                "f1": 0.9375,
+                "support": 15,
+                "predicted": 17
+              },
+              "cost_and_budget": {
+                "precision": 0.8823529411764706,
+                "recall": 1.0,
+                "f1": 0.9375,
+                "support": 15,
+                "predicted": 17
+              },
+              "other": {
+                "precision": 1.0,
+                "recall": 0.3333333333333333,
+                "f1": 0.5,
+                "support": 9,
+                "predicted": 3
+              },
+              "process_and_trust": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6666666666666666,
+                "support": 3,
+                "predicted": 6
+              },
+              "quality_of_life": {
+                "precision": 0.0,
+                "recall": null,
+                "f1": null,
+                "support": 0,
+                "predicted": 13
+              },
+              "transport_and_traffic": {
+                "precision": 0.5,
+                "recall": 1.0,
+                "f1": 0.6666666666666666,
+                "support": 3,
+                "predicted": 6
+              }
+            }
+          },
+          "consistency": {
+            "rows": 15,
+            "sentiment_unanimous": 1,
+            "sentiment_pairwise": 1,
+            "topics_unanimous": 0.5333333333333333,
+            "topics_pairwise_jaccard": 0.8296296296296296,
+            "unstable_rows": []
+          },
+          "decision_signal": {
+            "counts": {
+              "proceed_with_changes": 3
+            },
+            "modal": "proceed_with_changes",
+            "modal_share": 1.0
+          },
+          "overall_sentiment": {
+            "counts": {
+              "mixed": 3
+            },
+            "modal": "mixed",
+            "modal_share": 1.0
+          },
+          "confidence": {
+            "counts": {
+              "high": 1,
+              "medium": 2
+            },
+            "modal": "medium",
+            "modal_share": 0.6666666666666666
+          },
+          "disagreements": [
+            {
+              "row_id": 6,
+              "gold": "mixed",
+              "predicted": {
+                "negative": 3
+              }
+            },
+            {
+              "row_id": 9,
+              "gold": "mixed",
+              "predicted": {
+                "neutral": 3
+              }
+            }
+          ],
+          "usage": {
+            "calls": 3,
+            "latency_ms_median": 68753,
+            "latency_ms_max": 75416,
+            "input_tokens_mean": 1002,
+            "output_tokens_mean": 1611.3333333333333,
+            "total_tokens": 7840
+          }
+        },
+        {
+          "key": "speed_cameras",
+          "title": "Install speed cameras near schools and on major roads",
+          "split": "dev",
+          "responses": 15,
+          "validity": {
+            "valid": 2,
+            "invalid": 0,
+            "refusals": 0,
+            "excluded_transient": 14,
+            "excluded_provider_error": 0,
+            "transient_retries": 58,
+            "rate": 1.0
+          },
+          "successful_runs": 2,
+          "agreement": {
+            "pairs": 30,
+            "sentiment_accuracy": 0.7333333333333333,
+            "sentiment_kappa": 0.6296296296296295,
+            "confusion": {
+              "mixed": {
+                "mixed": 2,
+                "negative": 2
+              },
+              "negative": {
+                "negative": 2
+              },
+              "neutral": {
+                "negative": 4,
+                "neutral": 10
+              },
+              "positive": {
+                "mixed": 2,
+                "positive": 8
+              }
+            },
+            "topic_exact_match": 0.13333333333333333,
+            "topic_mean_jaccard": 0.46111111111111114,
+            "topic_micro_f1": 0.5783132530120482,
+            "topic_macro_f1": 0.37965178096757046,
+            "per_topic": {
+              "accessibility_and_equity": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 2,
+                "predicted": 2
+              },
+              "cost_and_budget": {
+                "precision": 0.8,
+                "recall": 1.0,
+                "f1": 0.888888888888889,
+                "support": 8,
+                "predicted": 10
+              },
+              "housing": {
+                "precision": null,
+                "recall": 0.0,
+                "f1": null,
+                "support": 2,
+                "predicted": 0
+              },
+              "other": {
+                "precision": 0.5,
+                "recall": 0.5,
+                "f1": 0.5,
+                "support": 4,
+                "predicted": 4
+              },
+              "process_and_trust": {
+                "precision": 0.3333333333333333,
+                "recall": 1.0,
+                "f1": 0.5,
+                "support": 2,
+                "predicted": 6
+              },
+              "quality_of_life": {
+                "precision": 0.0,
+                "recall": null,
+                "f1": null,
+                "support": 0,
+                "predicted": 2
+              },
+              "safety": {
+                "precision": 0.5714285714285714,
+                "recall": 1.0,
+                "f1": 0.7272727272727273,
+                "support": 8,
+                "predicted": 14
+              },
+              "transport_and_traffic": {
+                "precision": 0.26666666666666666,
+                "recall": 1.0,
+                "f1": 0.4210526315789474,
+                "support": 4,
+                "predicted": 15
+              }
+            }
+          },
+          "consistency": {
+            "rows": 15,
+            "sentiment_unanimous": 1,
+            "sentiment_pairwise": 1,
+            "topics_unanimous": 0.9333333333333333,
+            "topics_pairwise_jaccard": 0.9777777777777777,
+            "unstable_rows": []
+          },
+          "decision_signal": {
+            "counts": {
+              "proceed_with_changes": 2
+            },
+            "modal": "proceed_with_changes",
+            "modal_share": 1.0
+          },
+          "overall_sentiment": {
+            "counts": {
+              "mixed": 2
+            },
+            "modal": "mixed",
+            "modal_share": 1.0
+          },
+          "confidence": {
+            "counts": {
+              "medium": 2
+            },
+            "modal": "medium",
+            "modal_share": 1.0
+          },
+          "disagreements": [
+            {
+              "row_id": 3,
+              "gold": "positive",
+              "predicted": {
+                "mixed": 2
+              }
+            },
+            {
+              "row_id": 5,
+              "gold": "neutral",
+              "predicted": {
+                "negative": 2
+              }
+            },
+            {
+              "row_id": 6,
+              "gold": "mixed",
+              "predicted": {
+                "negative": 2
+              }
+            },
+            {
+              "row_id": 8,
+              "gold": "neutral",
+              "predicted": {
+                "negative": 2
+              }
+            }
+          ],
+          "usage": {
+            "calls": 2,
+            "latency_ms_median": 74345.5,
+            "latency_ms_max": 96360,
+            "input_tokens_mean": 993,
+            "output_tokens_mean": 1541,
+            "total_tokens": 5068
+          }
+        }
+      ]
+    },
+    "heldout": {
+      "validity": {
+        "valid": 3,
+        "invalid": 0,
+        "refusals": 0,
+        "excluded_transient": 8,
+        "excluded_provider_error": 0,
+        "transient_retries": 34,
+        "rate": 1.0
+      },
+      "agreement": {
+        "pairs": 45,
+        "sentiment_accuracy": 0.8,
+        "sentiment_kappa": 0.7321428571428572,
+        "confusion": {
+          "mixed": {
+            "mixed": 9,
+            "neutral": 3
+          },
+          "negative": {
+            "negative": 12,
+            "neutral": 3
+          },
+          "neutral": {
+            "mixed": 3,
+            "neutral": 6
+          },
+          "positive": {
+            "positive": 9
+          }
+        },
+        "topic_exact_match": 0.3333333333333333,
+        "topic_mean_jaccard": 0.5222222222222223,
+        "topic_micro_f1": 0.5517241379310346,
+        "topic_macro_f1": 0.43500000000000005,
+        "per_topic": {
+          "accessibility_and_equity": {
+            "precision": 0.0,
+            "recall": null,
+            "f1": null,
+            "support": 0,
+            "predicted": 10
+          },
+          "cost_and_budget": {
+            "precision": 0.8,
+            "recall": 0.8,
+            "f1": 0.8000000000000002,
+            "support": 15,
+            "predicted": 15
+          },
+          "environment": {
+            "precision": 0.7058823529411765,
+            "recall": 0.8,
+            "f1": 0.7500000000000001,
+            "support": 15,
+            "predicted": 17
+          },
+          "housing": {
+            "precision": 0.0,
+            "recall": null,
+            "f1": null,
+            "support": 0,
+            "predicted": 3
+          },
+          "local_economy": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 3,
+            "predicted": 3
+          },
+          "other": {
+            "precision": 1.0,
+            "recall": 0.6666666666666666,
+            "f1": 0.8,
+            "support": 3,
+            "predicted": 2
+          },
+          "process_and_trust": {
+            "precision": 1.0,
+            "recall": 1.0,
+            "f1": 1.0,
+            "support": 3,
+            "predicted": 3
+          },
+          "public_health": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 3,
+            "predicted": 3
+          },
+          "quality_of_life": {
+            "precision": 0.0,
+            "recall": 0.0,
+            "f1": 0.0,
+            "support": 3,
+            "predicted": 11
+          },
+          "safety": {
+            "precision": 0.0,
+            "recall": null,
+            "f1": null,
+            "support": 0,
+            "predicted": 4
+          }
+        }
+      },
+      "consistency": {
+        "rows": 15,
+        "sentiment_unanimous": 1,
+        "sentiment_pairwise": 1,
+        "topics_unanimous": 0.8,
+        "topics_pairwise_jaccard": 0.9037037037037037,
+        "unstable_rows": []
+      },
+      "usage": {
+        "calls": 3,
+        "latency_ms_median": 103427,
+        "latency_ms_max": 281121,
+        "input_tokens_mean": 1090,
+        "output_tokens_mean": 1583,
+        "total_tokens": 8019
+      },
+      "surveys": [
+        {
+          "key": "waste_fee",
+          "title": "Introduce a per-bag fee for household rubbish collection",
+          "split": "heldout",
+          "responses": 15,
+          "validity": {
+            "valid": 3,
+            "invalid": 0,
+            "refusals": 0,
+            "excluded_transient": 8,
+            "excluded_provider_error": 0,
+            "transient_retries": 34,
+            "rate": 1.0
+          },
+          "successful_runs": 3,
+          "agreement": {
+            "pairs": 45,
+            "sentiment_accuracy": 0.8,
+            "sentiment_kappa": 0.7321428571428572,
+            "confusion": {
+              "mixed": {
+                "mixed": 9,
+                "neutral": 3
+              },
+              "negative": {
+                "negative": 12,
+                "neutral": 3
+              },
+              "neutral": {
+                "mixed": 3,
+                "neutral": 6
+              },
+              "positive": {
+                "positive": 9
+              }
+            },
+            "topic_exact_match": 0.3333333333333333,
+            "topic_mean_jaccard": 0.5222222222222223,
+            "topic_micro_f1": 0.5517241379310346,
+            "topic_macro_f1": 0.43500000000000005,
+            "per_topic": {
+              "accessibility_and_equity": {
+                "precision": 0.0,
+                "recall": null,
+                "f1": null,
+                "support": 0,
+                "predicted": 10
+              },
+              "cost_and_budget": {
+                "precision": 0.8,
+                "recall": 0.8,
+                "f1": 0.8000000000000002,
+                "support": 15,
+                "predicted": 15
+              },
+              "environment": {
+                "precision": 0.7058823529411765,
+                "recall": 0.8,
+                "f1": 0.7500000000000001,
+                "support": 15,
+                "predicted": 17
+              },
+              "housing": {
+                "precision": 0.0,
+                "recall": null,
+                "f1": null,
+                "support": 0,
+                "predicted": 3
+              },
+              "local_economy": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 3,
+                "predicted": 3
+              },
+              "other": {
+                "precision": 1.0,
+                "recall": 0.6666666666666666,
+                "f1": 0.8,
+                "support": 3,
+                "predicted": 2
+              },
+              "process_and_trust": {
+                "precision": 1.0,
+                "recall": 1.0,
+                "f1": 1.0,
+                "support": 3,
+                "predicted": 3
+              },
+              "public_health": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 3,
+                "predicted": 3
+              },
+              "quality_of_life": {
+                "precision": 0.0,
+                "recall": 0.0,
+                "f1": 0.0,
+                "support": 3,
+                "predicted": 11
+              },
+              "safety": {
+                "precision": 0.0,
+                "recall": null,
+                "f1": null,
+                "support": 0,
+                "predicted": 4
+              }
+            }
+          },
+          "consistency": {
+            "rows": 15,
+            "sentiment_unanimous": 1,
+            "sentiment_pairwise": 1,
+            "topics_unanimous": 0.8,
+            "topics_pairwise_jaccard": 0.9037037037037037,
+            "unstable_rows": []
+          },
+          "decision_signal": {
+            "counts": {
+              "proceed_with_changes": 3
+            },
+            "modal": "proceed_with_changes",
+            "modal_share": 1.0
+          },
+          "overall_sentiment": {
+            "counts": {
+              "mixed": 3
+            },
+            "modal": "mixed",
+            "modal_share": 1.0
+          },
+          "confidence": {
+            "counts": {
+              "high": 1,
+              "medium": 2
+            },
+            "modal": "medium",
+            "modal_share": 0.6666666666666666
+          },
+          "disagreements": [
+            {
+              "row_id": 3,
+              "gold": "mixed",
+              "predicted": {
+                "neutral": 3
+              }
+            },
+            {
+              "row_id": 6,
+              "gold": "neutral",
+              "predicted": {
+                "mixed": 3
+              }
+            },
+            {
+              "row_id": 10,
+              "gold": "negative",
+              "predicted": {
+                "neutral": 3
+              }
+            }
+          ],
+          "usage": {
+            "calls": 3,
+            "latency_ms_median": 103427,
+            "latency_ms_max": 281121,
+            "input_tokens_mean": 1090,
+            "output_tokens_mean": 1583,
+            "total_tokens": 8019
+          }
+        }
+      ]
+    }
+  },
+  "stale_runs_ignored": 0
+}

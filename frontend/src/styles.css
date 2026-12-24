@@ -15,6 +15,7 @@
   --sentiment-mixed: #eda100;
   --sentiment-negative: #e34948;
   --sentiment-neutral: #c3c2b7;
+  --heat-base: #2a78d6; /* sequential blue for the confusion matrix */
   --warning-bg: #fff6e0;
   --warning-text: #7a4b00;
   color-scheme: light;
@@ -35,6 +36,7 @@
     --sentiment-mixed: #c98500;
     --sentiment-negative: #e66767;
     --sentiment-neutral: #55554f;
+    --heat-base: #3987e5;
     --warning-bg: #2e2510;
     --warning-text: #f5c86b;
     color-scheme: dark;
@@ -921,4 +923,129 @@ tbody th {
 
 .response-list p {
   margin: 0 0 4px;
+}
+
+/* ---------------------------------------------------------------- evaluation */
+
+.small-lead {
+  font-size: 1.05rem;
+  max-width: 760px;
+}
+
+.stat-text {
+  font-size: 1.1rem;
+  padding: 8px 0 5px;
+}
+
+.eval-block {
+  margin-top: 36px;
+}
+
+.eval-block h2 {
+  font-size: 1.2rem;
+}
+
+.eval-block h3 {
+  font-size: 1rem;
+  margin: 0 0 4px;
+}
+
+.eval-table th,
+.eval-table td {
+  white-space: nowrap;
+}
+
+.eval-table thead th {
+  white-space: normal;
+  min-width: 70px;
+}
+
+.eval-table tr.incomplete td {
+  color: var(--muted);
+}
+
+.pending {
+  margin-left: 8px;
+}
+
+td.over {
+  font-weight: 700;
+  color: var(--warning-text);
+  background: var(--warning-bg);
+}
+
+.toggles {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 8px 0 16px;
+}
+
+.segmented {
+  display: inline-flex;
+  padding: 3px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+
+.segmented button {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 0;
+  border-radius: 7px;
+  background: none;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.segmented button[aria-pressed="true"] {
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 0 0 1px var(--border);
+}
+
+.confusion td.heat {
+  background: color-mix(in oklab, var(--heat-base) var(--heat), var(--surface));
+}
+
+.confusion td.on-dark {
+  color: #ffffff;
+}
+
+.confusion td.diagonal {
+  font-weight: 700;
+}
+
+.method ul {
+  padding-left: 20px;
+}
+
+.method li {
+  margin-bottom: 8px;
+}
+
+.eval-cards {
+  display: grid;
+  gap: 16px;
+}
+
+.eval-cards > p {
+  margin: 0;
+}
+
+.finding {
+  margin: 8px 0 12px;
+  font-weight: 600;
+}
+
+/* Grid children default to min-width: auto, so a wide table would stretch the
+   page; let them shrink so the table scrolls inside its own frame instead. */
+.grid-2 > *,
+.eval-cards > *,
+.steps > * {
+  min-width: 0;
 }

@@ -16,6 +16,8 @@ from evaluation.run_eval import (
     EVAL_OWNER_EMAIL,
     EvaluationAbortedError,
     SeededDataMismatchError,
+    _num,
+    _pct,
     build_reports,
     format_comparison,
     format_report,
@@ -269,3 +271,14 @@ def test_top_up_only_makes_the_missing_runs(db):
     model = StandInModel()
     run_evaluation(db, seeded, model, runs=3, top_up=True, **quiet)
     assert model.calls == []  # already complete
+
+
+def test_report_numbers_round_half_up_like_the_evaluation_page():
+    # 99 of 120 is exactly 82.5%; the website shows 83%, so the reports must too.
+    assert _pct(99 / 120) == "83%"
+    assert _pct(0.814) == "81%"
+    assert _pct(None) == "n/a"
+    assert _num(0.125) == "0.13"
+    assert _num(0.745) == "0.74"  # stored as 0.74499..., so it rounds down in JavaScript too
+    assert _num(108.17, 1) == "108.2"
+    assert _num(-0.125) == "-0.13"
