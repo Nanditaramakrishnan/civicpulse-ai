@@ -131,3 +131,24 @@ def test_cli_exit_codes(db, monkeypatch):
     assert seed_module.main(["--email", "other@civicpulse.example"], provider=FakeProvider(), **run) == 0
     assert seed_module.main(["--email", "weak@civicpulse.example"], provider=FakeProvider(), session_factory=run["session_factory"],
                             prompt=lambda _: "short") == 1
+
+
+def test_cli_prints_its_summary_after_the_session_is_closed(db, monkeypatch, capsys):
+    # A real SessionLocal session is closed when the `with` block ends, which detaches
+    # everything loaded through it. The summary must not read from those objects then.
+    monkeypatch.setattr(seed_module, "load_demo_surveys", lambda: SPECS)
+
+    @contextlib.contextmanager
+    def closing_session():
+        try:
+            yield db
+        finally:
+            db.close()
+
+    code = seed_module.main(
+        ["--email", "closed@civicpulse.example"], provider=FakeProvider(), session_factory=closing_session, prompt=lambda _: DEFAULT_PASSWORD
+    )
+    assert code == 0
+    out = capsys.readouterr().out
+    assert "Demo account: closed@civicpulse.example (read-only)" in out
+    assert f"Surveys: {len(SPECS)}; new reports: {len(SPECS)}" in out

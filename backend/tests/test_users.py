@@ -94,11 +94,17 @@ def test_government_can_view_any_user(client, citizen, gov):
 
 def run_script(db, argv, passwords):
     answers = iter(passwords)
-    return create_government_user.main(
-        argv,
-        session_factory=lambda: contextlib.nullcontext(db),
-        prompt=lambda _: next(answers),
-    )
+
+    # Like the real SessionLocal, the session is closed when the script's `with` block
+    # ends, which detaches everything loaded through it.
+    @contextlib.contextmanager
+    def closing_session():
+        try:
+            yield db
+        finally:
+            db.close()
+
+    return create_government_user.main(argv, session_factory=closing_session, prompt=lambda _: next(answers))
 
 
 def test_script_creates_government_user(db, capsys):
@@ -108,7 +114,9 @@ def test_script_creates_government_user(db, capsys):
     assert code == 0
     user = db.scalar(select(User).where(User.email == "jane@city.gov"))
     assert user.role is UserRole.GOVERNMENT
-    assert DEFAULT_PASSWORD not in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert f"Created government user id={user.id} email=jane@city.gov" in out
+    assert DEFAULT_PASSWORD not in out
 
 
 def test_script_rejects_mismatched_passwords(db):

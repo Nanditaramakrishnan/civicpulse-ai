@@ -250,8 +250,11 @@ def main(
         except DemoSeedError as exc:
             print(exc, file=sys.stderr)
             return 1
+        # Read it while the session is open: closing it detaches the user, and its
+        # attributes were expired by the last commit, so they can't be loaded later.
+        demo_email = result.demo_user.email
 
-    print(f"Demo account: {result.demo_user.email} (read-only)")
+    print(f"Demo account: {demo_email} (read-only)")
     print(f"Surveys: {len(result.surveys)}; new reports: {len(result.analysed)}")
     if result.failed:
         print(f"No report yet for {len(result.failed)} survey(s); run the script again to retry.", file=sys.stderr)
