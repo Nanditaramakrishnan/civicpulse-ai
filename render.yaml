@@ -26,10 +26,11 @@ services:
         value: "3"
       - key: DB_SSLMODE
         value: require
-      # Render's proxy appends the visitor's address to X-Forwarded-For; the
-      # demo's per-visitor limits use it.
-      - key: TRUST_PROXY_HEADERS
-        value: "true"
+      # Render is behind Cloudflare, which always overwrites this header with the
+      # visitor's real address (X-Forwarded-For can be forged). Used by the demo's
+      # per-visitor limits.
+      - key: CLIENT_IP_HEADER
+        value: cf-connecting-ip
       - key: DB_PORT
         value: "5432"
       - key: JWT_SECRET_KEY

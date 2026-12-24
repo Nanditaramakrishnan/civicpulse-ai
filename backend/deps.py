@@ -96,12 +96,14 @@ CitizenUser = Annotated[User, Depends(require_role(UserRole.CITIZEN))]
 
 
 def client_ip(request: Request) -> str:
-    """The caller's address. Behind Render's proxy, the last X-Forwarded-For entry:
-    the proxy appends the address it saw, while earlier entries can be forged."""
-    if get_settings().trust_proxy_headers:
-        forwarded = [part.strip() for part in request.headers.get("x-forwarded-for", "").split(",") if part.strip()]
-        if forwarded:
-            return forwarded[-1]
+    """The caller's address, for per-visitor limits.
+
+    Only a header set by a trusted proxy is used (CLIENT_IP_HEADER); never one the
+    caller could write themselves. Without it, the direct connection address.
+    """
+    header = get_settings().client_ip_header
+    if header and (value := request.headers.get(header, "").strip()):
+        return value
     return request.client.host if request.client else "unknown"
 
 

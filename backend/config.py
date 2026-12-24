@@ -69,9 +69,11 @@ class Settings(BaseSettings):
     guest_accounts_per_day: int = Field(default=300, ge=1)
     visitor_responses_per_day: int = Field(default=100, ge=1)
     visitor_text_max_chars: int = Field(default=500, ge=1)
-    # Behind a reverse proxy (Render), the client address is the last entry of
-    # X-Forwarded-For, which the proxy appends. Off locally, where nothing sets it.
-    trust_proxy_headers: bool = False
+    # Header holding the visitor's real address, set by a proxy the visitor can't
+    # bypass. Render sits behind Cloudflare, which always overwrites
+    # CF-Connecting-IP; X-Forwarded-For is passed through as sent, so it can be
+    # forged. Unset locally: the direct connection address is used.
+    client_ip_header: str | None = None
 
     # Browser origins allowed to call the API (comma-separated in env).
     cors_origins: Annotated[list[str], NoDecode] = Field(

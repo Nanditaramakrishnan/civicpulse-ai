@@ -91,15 +91,24 @@ def test_guest_accounts_per_address_are_limited(client):
     assert refused.headers["Retry-After"] == "3600"
 
 
-def test_behind_the_proxy_only_the_address_it_appended_counts(client, monkeypatch):
-    settings = get_settings().model_copy(update={"trust_proxy_headers": True})
+def test_behind_the_proxy_only_its_header_counts(client, monkeypatch):
+    settings = get_settings().model_copy(update={"client_ip_header": "cf-connecting-ip"})
     monkeypatch.setattr(deps, "get_settings", lambda: settings)
-    # A visitor forging the start of X-Forwarded-For still has the same real address at the end.
-    for forged in ["1.1.1.1", "2.2.2.2", "3.3.3.3"]:
-        assert client.post("/auth/guest", headers={"X-Forwarded-For": f"{forged}, 9.9.9.9"}).status_code == 201
-    assert client.post("/auth/guest", headers={"X-Forwarded-For": "4.4.4.4, 9.9.9.9"}).status_code == 429
+    # The proxy overwrites its header, so it always holds the real address. Forging
+    # X-Forwarded-For (which proxies pass through) gets the visitor nothing.
+    for forged in ["1.1.1.1", "2.2.2.2", "3.3.3.3", "4.4.4.4"]:
+        expected = 201 if forged != "4.4.4.4" else 429
+        sent = {"CF-Connecting-IP": "9.9.9.9", "X-Forwarded-For": f"{forged}, 7.7.7.7"}
+        assert client.post("/auth/guest", headers=sent).status_code == expected
     # A different real address has its own allowance.
-    assert client.post("/auth/guest", headers={"X-Forwarded-For": "8.8.8.8"}).status_code == 201
+    assert client.post("/auth/guest", headers={"CF-Connecting-IP": "8.8.8.8"}).status_code == 201
+
+
+def test_without_the_setting_headers_are_ignored(client):
+    # Locally nothing sets a trusted header, so a sent one must not change the address.
+    for value in ["1.1.1.1", "2.2.2.2", "3.3.3.3"]:
+        assert client.post("/auth/guest", headers={"CF-Connecting-IP": value, "X-Forwarded-For": value}).status_code == 201
+    assert client.post("/auth/guest", headers={"CF-Connecting-IP": "4.4.4.4"}).status_code == 429
 
 
 def test_site_wide_daily_cap_on_guest_accounts(client, fresh_limits):
