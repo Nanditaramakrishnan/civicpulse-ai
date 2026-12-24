@@ -428,3 +428,17 @@ On the development surveys, v2 raised exact topic matches from 35% to 47% and cu
 
 **A v2 run that failed because the provider was busy is recorded as missing, not retried indefinitely.**
 v2 has 8 of 9 development runs, so its numbers cover 120 response labels instead of 135, and the README and Evaluation page say so. Busy-server failures say nothing about the model, so they're left out of the scores rather than counted as errors.
+
+## Step 24: Demo visitors as guest citizens (Phase F)
+
+**A visitor becomes a temporary citizen with one click (`POST /auth/guest`): no email or password, a 2-hour sign-in, and an account marked `is_guest`.**
+The demo should show both sides, so visitors need to answer a survey without signing up. Each guest is a normal citizen underneath, so the existing rules (one answer per survey, open surveys only) apply unchanged. Guests get a random email on a reserved domain and a password nobody knows, so nobody can sign in as one later. Rejected one shared guest account, which would let a visitor edit or withdraw another visitor's answer.
+
+**Guest answers follow stricter rules: demo surveys only, at most 500 characters, no links or email addresses, and no obviously offensive words.**
+Every visitor sees the same demo, so one visitor's answer is shown to the next. Registered citizens keep the normal rules. The word filter is a short list of unambiguous words, matched as whole words after undoing common letter swaps. It deliberately doesn't match inside longer words, except for a few that are never innocent, so place names and ordinary words aren't refused. It catches the obvious, not determined abuse; the daily cleanup limits how long anything stays. Rejected a third-party moderation service, which adds cost and sends visitor text elsewhere.
+
+**Limits: 3 new guests per hour per network address, and site-wide caps of 300 guests and 100 visitor answers per day.**
+The per-address count lives in memory, which is enough for one server process and resets on restart; the daily caps are counted in the database, so they hold regardless. Behind Render's proxy, the address is the last entry of `X-Forwarded-For`, the one the proxy added; earlier entries can be forged. Visitors on a shared network share an allowance, which is acceptable for a demo.
+
+**Responses carry `from_visitor`, so officials can tell a visitor's answer from the sample data.**
+It says only that a visitor wrote it, not which one, so officials still can't see who wrote what.

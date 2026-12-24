@@ -1,12 +1,14 @@
 from fastapi import APIRouter, HTTPException, Query, status
 from fastapi import Response as HTTPResponse
 
-from deps import CitizenUser, DbSession, GovernmentUser
+from deps import CitizenUser, DbSession, GovernmentUser, VisitorLimitsDep
+from models import User
 from schemas.report import Sentiment, Topic
 from schemas.response import ResponseCreate, ResponseRead, ResponseUpdate
 from services import analytics as analytics_service
 from services import responses as response_service
 from services import surveys as survey_service
+from services import visitors as visitor_service
 
 router = APIRouter(prefix="/surveys/{survey_id}/responses", tags=["responses"])
 
@@ -15,9 +17,29 @@ _NOT_OPEN = HTTPException(status.HTTP_409_CONFLICT, detail="This survey is not o
 _NO_RESPONSE = HTTPException(status.HTTP_404_NOT_FOUND, detail="You have not responded to this survey")
 
 
+def _check_guest(
+    db: DbSession, survey_id: int, citizen: User, text: str, limits: visitor_service.VisitorLimits, *, new: bool
+) -> None:
+    """Demo visitors answer under stricter rules (see services/visitors.py)."""
+    if not citizen.is_guest:
+        return
+    try:
+        visitor_service.check_guest_answer(db, survey_id, text, limits, new=new)
+    except visitor_service.NotADemoSurveyError:
+        raise HTTPException(status.HTTP_403_FORBIDDEN, detail="Demo visitors can only answer demo surveys")
+    except visitor_service.VisitorTextRejectedError as exc:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc))
+    except visitor_service.VisitorLimitReachedError as exc:
+        raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, detail=str(exc))
+
+
 @router.post("", response_model=ResponseRead, status_code=status.HTTP_201_CREATED)
-def submit_response(survey_id: int, payload: ResponseCreate, citizen: CitizenUser, db: DbSession):
-    """Citizens only, open surveys only, one response per survey."""
+def submit_response(
+    survey_id: int, payload: ResponseCreate, citizen: CitizenUser, db: DbSession, limits: VisitorLimitsDep
+):
+    """Citizens only, open surveys only, one response per survey. Demo visitors: demo surveys only,
+    at most 500 characters, no links or offensive words, and a site-wide daily cap."""
+    _check_guest(db, survey_id, citizen, payload.response_text, limits, new=True)
     try:
         return response_service.submit_response(db, survey_id, citizen, payload.response_text)
     except survey_service.SurveyNotFoundError:
@@ -77,8 +99,11 @@ def read_my_response(survey_id: int, citizen: CitizenUser, db: DbSession):
 
 
 @router.put("/me", response_model=ResponseRead)
-def update_my_response(survey_id: int, payload: ResponseUpdate, citizen: CitizenUser, db: DbSession):
-    """Edit your response while the survey is still open."""
+def update_my_response(
+    survey_id: int, payload: ResponseUpdate, citizen: CitizenUser, db: DbSession, limits: VisitorLimitsDep
+):
+    """Edit your response while the survey is still open (demo visitors: same rules as submitting)."""
+    _check_guest(db, survey_id, citizen, payload.response_text, limits, new=False)
     try:
         return response_service.update_own_response(db, survey_id, citizen, payload.response_text)
     except survey_service.SurveyNotFoundError:

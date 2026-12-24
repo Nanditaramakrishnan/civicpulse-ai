@@ -752,6 +752,11 @@
       "ResponseRead": {
         "description": "Deliberately has no citizen_id: government users see what was said, not who said it.",
         "properties": {
+          "from_visitor": {
+            "description": "written by a demo visitor rather than part of the sample data",
+            "title": "From Visitor",
+            "type": "boolean"
+          },
           "id": {
             "title": "Id",
             "type": "integer"
@@ -774,7 +779,8 @@
           "id",
           "survey_id",
           "response_text",
-          "submitted_at"
+          "submitted_at",
+          "from_visitor"
         ],
         "title": "ResponseRead",
         "type": "object"
@@ -1284,6 +1290,10 @@
             "title": "Is Demo",
             "type": "boolean"
           },
+          "is_guest": {
+            "title": "Is Guest",
+            "type": "boolean"
+          },
           "name": {
             "title": "Name",
             "type": "string"
@@ -1298,6 +1308,7 @@
           "email",
           "role",
           "is_demo",
+          "is_guest",
           "created_at"
         ],
         "title": "UserRead",
@@ -1472,6 +1483,28 @@
         "summary": "Overview",
         "tags": [
           "analytics"
+        ]
+      }
+    },
+    "/auth/guest": {
+      "post": {
+        "description": "Public demo: a temporary citizen with no email or password, signed in for a few hours.\n\nGuests can only answer demo surveys, under stricter rules than registered citizens,\nand are deleted with their answers by the daily demo cleanup.",
+        "operationId": "create_guest_auth_guest_post",
+        "responses": {
+          "201": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Token"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "Create Guest",
+        "tags": [
+          "auth"
         ]
       }
     },
@@ -2189,7 +2222,7 @@
         ]
       },
       "post": {
-        "description": "Citizens only, open surveys only, one response per survey.",
+        "description": "Citizens only, open surveys only, one response per survey. Demo visitors: demo surveys only,\nat most 500 characters, no links or offensive words, and a site-wide daily cap.",
         "operationId": "submit_response_surveys__survey_id__responses_post",
         "parameters": [
           {
@@ -2331,7 +2364,7 @@
         ]
       },
       "put": {
-        "description": "Edit your response while the survey is still open.",
+        "description": "Edit your response while the survey is still open (demo visitors: same rules as submitting).",
         "operationId": "update_my_response_surveys__survey_id__responses_me_put",
         "parameters": [
           {

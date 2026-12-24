@@ -62,6 +62,17 @@ class Settings(BaseSettings):
     # Claude Code would pick it up). On a server, a normal env var is fine.
     anthropic_api_key: SecretStr | None = None
 
+    # Guest visitors of the public demo (POST /auth/guest). They answer demo
+    # surveys as throwaway citizens; these limits keep that from being abused.
+    guest_token_minutes: int = Field(default=120, ge=1)
+    guest_accounts_per_ip_per_hour: int = Field(default=3, ge=1)
+    guest_accounts_per_day: int = Field(default=300, ge=1)
+    visitor_responses_per_day: int = Field(default=100, ge=1)
+    visitor_text_max_chars: int = Field(default=500, ge=1)
+    # Behind a reverse proxy (Render), the client address is the last entry of
+    # X-Forwarded-For, which the proxy appends. Off locally, where nothing sets it.
+    trust_proxy_headers: bool = False
+
     # Browser origins allowed to call the API (comma-separated in env).
     cors_origins: Annotated[list[str], NoDecode] = Field(
         default=["http://localhost:5173"],  # Vite dev server

@@ -26,6 +26,10 @@ services:
         value: "3"
       - key: DB_SSLMODE
         value: require
+      # Render's proxy appends the visitor's address to X-Forwarded-For; the
+      # demo's per-visitor limits use it.
+      - key: TRUST_PROXY_HEADERS
+        value: "true"
       - key: DB_PORT
         value: "5432"
       - key: JWT_SECRET_KEY

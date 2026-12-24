@@ -7,7 +7,7 @@
 
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
-from sqlalchemy.orm import Session
+from sqlalchemy.orm import Session, joinedload
 
 from models import Response, Survey, User
 from models.enums import SurveyStatus, UserRole
@@ -96,7 +96,8 @@ def withdraw_own_response(db: Session, survey_id: int, citizen: User) -> None:
 def list_responses(
     db: Session, survey_id: int, *, limit: int, offset: int, only_ids: list[int] | None = None
 ) -> list[Response]:
-    query = select(Response).where(Response.survey_id == survey_id)
+    # The author is loaded only for the from_visitor flag; it never leaves the API.
+    query = select(Response).options(joinedload(Response.citizen)).where(Response.survey_id == survey_id)
     if only_ids is not None:
         query = query.where(Response.id.in_(only_ids))
     query = query.order_by(Response.submitted_at, Response.id).limit(limit).offset(offset)

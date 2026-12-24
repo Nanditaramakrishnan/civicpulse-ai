@@ -25,3 +25,4 @@ class ResponseRead(BaseModel):
     survey_id: int
     response_text: str
     submitted_at: datetime
+    from_visitor: bool = Field(description="written by a demo visitor rather than part of the sample data")

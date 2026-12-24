@@ -42,6 +42,29 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/auth/guest": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Create Guest
+         * @description Public demo: a temporary citizen with no email or password, signed in for a few hours.
+         *
+         *     Guests can only answer demo surveys, under stricter rules than registered citizens,
+         *     and are deleted with their answers by the daily demo cleanup.
+         */
+        post: operations["create_guest_auth_guest_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/auth/login": {
         parameters: {
             query?: never;
@@ -238,7 +261,8 @@ export interface paths {
         put?: never;
         /**
          * Submit Response
-         * @description Citizens only, open surveys only, one response per survey.
+         * @description Citizens only, open surveys only, one response per survey. Demo visitors: demo surveys only,
+         *     at most 500 characters, no links or offensive words, and a site-wide daily cap.
          */
         post: operations["submit_response_surveys__survey_id__responses_post"];
         delete?: never;
@@ -258,7 +282,7 @@ export interface paths {
         get: operations["read_my_response_surveys__survey_id__responses_me_get"];
         /**
          * Update My Response
-         * @description Edit your response while the survey is still open.
+         * @description Edit your response while the survey is still open (demo visitors: same rules as submitting).
          */
         put: operations["update_my_response_surveys__survey_id__responses_me_put"];
         post?: never;
@@ -688,6 +712,11 @@ export interface components {
          * @description Deliberately has no citizen_id: government users see what was said, not who said it.
          */
         ResponseRead: {
+            /**
+             * From Visitor
+             * @description written by a demo visitor rather than part of the sample data
+             */
+            from_visitor: boolean;
             /** Id */
             id: number;
             /** Response Text */
@@ -887,6 +916,8 @@ export interface components {
             id: number;
             /** Is Demo */
             is_demo: boolean;
+            /** Is Guest */
+            is_guest: boolean;
             /** Name */
             name: string;
             role: components["schemas"]["UserRole"];
@@ -972,6 +1003,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_guest_auth_guest_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Token"];
                 };
             };
         };

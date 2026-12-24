@@ -1,0 +1,31 @@
+# Words refused in demo visitor answers (services/visitors.py).
+# Whole words only, matched after lowercasing and undoing common letter swaps
+# (0->o, 1->i, 3->e, 4->a, 5->s, 7->t, @->a, $->s), with simple endings removed
+# (s, es, ed, ing; words under 5 letters only lose a plural s).
+# A leading "*" also matches inside longer words; use it only for words that
+# are never part of an innocent word.
+# Deliberately short: it catches the obvious, not determined abuse.
+*fuck
+*nigger
+*nigga
+*faggot
+shit
+shitty
+bullshit
+bitch
+bastard
+asshole
+cunt
+dickhead
+pussy
+slut
+whore
+wanker
+twat
+retard
+fag
+kike
+spic
+chink
+tranny
+dyke

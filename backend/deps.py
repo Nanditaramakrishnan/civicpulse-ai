@@ -15,6 +15,8 @@ from llm.factory import LLMConfigError, get_provider
 from models import User
 from models.enums import UserRole
 from security import decode_access_token
+from services.rate_limit import SlidingWindowLimiter
+from services.visitors import VisitorLimits
 
 # tokenUrl powers the "Authorize" button in the interactive /docs page.
 oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login")
@@ -88,3 +90,43 @@ AnalysisDailyLimit = Annotated[int | None, Depends(get_analysis_daily_limit)]
 
 GovernmentUser = Annotated[User, Depends(require_role(UserRole.GOVERNMENT))]
 CitizenUser = Annotated[User, Depends(require_role(UserRole.CITIZEN))]
+
+
+# ---------------------------------------------------------------- demo visitors
+
+
+def client_ip(request: Request) -> str:
+    """The caller's address. Behind Render's proxy, the last X-Forwarded-For entry:
+    the proxy appends the address it saw, while earlier entries can be forged."""
+    if get_settings().trust_proxy_headers:
+        forwarded = [part.strip() for part in request.headers.get("x-forwarded-for", "").split(",") if part.strip()]
+        if forwarded:
+            return forwarded[-1]
+    return request.client.host if request.client else "unknown"
+
+
+ClientIP = Annotated[str, Depends(client_ip)]
+
+_guest_limiter: SlidingWindowLimiter | None = None
+
+
+def get_guest_limiter() -> SlidingWindowLimiter:
+    """New guest accounts per client address per hour. Tests override this dependency."""
+    global _guest_limiter
+    if _guest_limiter is None:
+        _guest_limiter = SlidingWindowLimiter(get_settings().guest_accounts_per_ip_per_hour, 3600)
+    return _guest_limiter
+
+
+def get_visitor_limits() -> VisitorLimits:
+    """Daily caps and answer length for demo visitors. Tests override this dependency."""
+    s = get_settings()
+    return VisitorLimits(
+        accounts_per_day=s.guest_accounts_per_day,
+        responses_per_day=s.visitor_responses_per_day,
+        max_chars=s.visitor_text_max_chars,
+    )
+
+
+GuestLimiter = Annotated[SlidingWindowLimiter, Depends(get_guest_limiter)]
+VisitorLimitsDep = Annotated[VisitorLimits, Depends(get_visitor_limits)]

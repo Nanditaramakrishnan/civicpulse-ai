@@ -52,3 +52,8 @@ class Response(Base):
 
     survey: Mapped[Survey] = relationship(back_populates="responses")
     citizen: Mapped[User] = relationship(back_populates="responses")
+
+    @property
+    def from_visitor(self) -> bool:
+        """Written by a demo guest. Says nothing about who; only that it wasn't seeded."""
+        return self.citizen.is_guest
