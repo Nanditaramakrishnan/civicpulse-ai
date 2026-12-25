@@ -138,7 +138,7 @@ about 1–2 minutes. Full reports are in [backend/evaluation/results/](backend/e
 - **Small, single-labeler test set.** On the held-out survey the AI matched human sentiment labels 80% of the time, and
   its topic F1 was 0.55. That survey has only 15 responses, all 60 test responses were labeled by one person, and
   differences of a few points are within noise.
-- **Common errors.** Responses with _mixed_ feelings are often read as _negative_, and the model adds topics a response
+- **Common errors.** Responses with _mixed_ feelings are often read as _negative_ or _neutral_, and the model adds topics a response
   only implies. The cited responses under each theme and concern let an official check before relying on it.
 - **Prompt v2 didn't help on unseen data.** It improved the development surveys but not the held-out one, so
   production stays on v1.
