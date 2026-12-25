@@ -334,7 +334,8 @@ code {
   font-size: 0.9rem;
 }
 
-.error {
+.error,
+.card .error {
   color: var(--danger);
   font-size: 0.95rem;
 }
@@ -1322,4 +1323,10 @@ td.over {
 .answered .hint {
   color: var(--accent);
   font-weight: 600;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
 }

@@ -153,6 +153,7 @@ export const api = {
     request<ResponseRead[]>(`/surveys/${id}/responses${query({ ...filter, limit, offset })}`),
   openSurveys: () => request<SurveyRead[]>(`/surveys${query({ status: "open" })}`),
   submitResponse: (id: number, text: string) => send<ResponseRead>("POST", `/surveys/${id}/responses`, { response_text: text }),
+  updateResponse: (id: number, text: string) => send<ResponseRead>("PUT", `/surveys/${id}/responses/me`, { response_text: text }),
   /** The signed-in citizen's own response, or null if they haven't answered. */
   myResponse: async (id: number): Promise<ResponseRead | null> => {
     try {

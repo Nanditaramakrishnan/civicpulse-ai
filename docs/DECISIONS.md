@@ -498,3 +498,6 @@ The band recolours the page's accent too (buttons, links, banners, charts), so t
 **A demo citizen who lands on an officials-only page is sent to their survey instead of the sign-in page.**
 Switching to the citizen side while on an official page would otherwise show "Sign in", which looks like an error.
 
+
+**A citizen can edit their answer from the citizen page while the survey is open.**
+The edit uses the existing `PUT /surveys/{id}/responses/me`, which already applies the same rules as a new answer (open survey only, 500 characters, no links, blocked words) and is covered by the backend tests, so the website only adds the form. Rejected a separate "withdraw and answer again" path: it would change the response id and lose the "Your response" highlight.

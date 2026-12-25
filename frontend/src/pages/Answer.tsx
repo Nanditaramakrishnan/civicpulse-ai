@@ -89,40 +89,50 @@ function CitizenAnswer() {
           <h2>{survey.title}</h2>
           <p>{survey.description}</p>
           {survey.policy_context && <p className="muted small">{survey.policy_context}</p>}
-          {mine ? <Answered survey={survey} response={mine} /> : <AnswerForm survey={survey} />}
+          <YourAnswer survey={survey} initial={mine} />
         </section>
       )}
     </article>
   );
 }
 
-function AnswerForm({ survey }: { survey: SurveyRead }) {
-  const [text, setText] = useState("");
+/** A new answer, or (with `existing`) a change to the visitor's answer; the API applies the same rules to both. */
+function AnswerForm({
+  survey,
+  existing,
+  onSaved,
+  onCancel,
+}: {
+  survey: SurveyRead;
+  existing?: ResponseRead;
+  onSaved: (response: ResponseRead) => void;
+  onCancel?: () => void;
+}) {
+  const [text, setText] = useState(existing?.response_text ?? "");
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [sent, setSent] = useState<ResponseRead | null>(null);
+  const unchanged = existing !== undefined && text.trim() === existing.response_text;
 
   async function submit(event: FormEvent) {
     event.preventDefault();
     setSaving(true);
     setError(null);
     try {
-      const response = await api.submitResponse(survey.id, text.trim());
+      const response = existing
+        ? await api.updateResponse(survey.id, text.trim())
+        : await api.submitResponse(survey.id, text.trim());
       saveMyAnswer({ surveyId: survey.id, responseId: response.id });
-      setSent(response);
+      onSaved(response);
     } catch (e) {
       setError(e instanceof Error ? e.message : "Your answer wasn't saved.");
-    } finally {
       setSaving(false);
     }
   }
 
-  if (sent) return <Answered survey={survey} response={sent} justSent />;
-
   return (
     <form className="form" onSubmit={submit}>
       <label>
-        Your answer
+        {existing ? "Edit your answer" : "Your answer"}
         <textarea
           value={text}
           onChange={(e) => setText(e.target.value)}
@@ -138,21 +148,69 @@ function AnswerForm({ survey }: { survey: SurveyRead }) {
       <p className="muted small">
         Every visitor sees demo answers, so links and offensive words aren't accepted. Answers are removed at the end of the day.
       </p>
-      <div>
-        <button type="submit" className="button primary" disabled={saving || !text.trim()}>
-          {saving ? "Sending…" : "Send my answer"}
+      <div className="form-actions">
+        <button type="submit" className="button primary" disabled={saving || !text.trim() || unchanged}>
+          {saving ? "Saving…" : existing ? "Save changes" : "Send my answer"}
         </button>
+        {onCancel && (
+          <button type="button" className="button" onClick={onCancel} disabled={saving}>
+            Cancel
+          </button>
+        )}
       </div>
       {error && <p className="error" role="alert">{error}</p>}
     </form>
   );
 }
 
-function Answered({ survey, response, justSent = false }: { survey: SurveyRead; response: ResponseRead; justSent?: boolean }) {
+type Saved = "sent" | "edited" | null;
+
+/** The visitor's answer once it exists: shown, editable while the survey is open, and the way to the official's side. */
+function YourAnswer({ survey, initial }: { survey: SurveyRead; initial: ResponseRead | null }) {
+  const [response, setResponse] = useState(initial);
+  const [saved, setSaved] = useState<Saved>(null);
+
+  if (!response) {
+    return (
+      <AnswerForm
+        survey={survey}
+        onSaved={(r) => {
+          setResponse(r);
+          setSaved("sent");
+        }}
+      />
+    );
+  }
+  return (
+    <Answered
+      survey={survey}
+      response={response}
+      saved={saved}
+      onEdited={(r) => {
+        setResponse(r);
+        setSaved("edited");
+      }}
+    />
+  );
+}
+
+function Answered({
+  survey,
+  response,
+  saved,
+  onEdited,
+}: {
+  survey: SurveyRead;
+  response: ResponseRead;
+  saved: Saved;
+  onEdited: (response: ResponseRead) => void;
+}) {
   const { switchToOfficial } = useAuth();
   const navigate = useNavigate();
   const [busy, setBusy] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const canEdit = survey.status === "open";
 
   // An answer found again later (e.g. after a refresh) is still this visitor's own.
   useEffect(() => {
@@ -171,12 +229,37 @@ function Answered({ survey, response, justSent = false }: { survey: SurveyRead; 
     }
   }
 
+  if (editing) {
+    return (
+      <AnswerForm
+        survey={survey}
+        existing={response}
+        onSaved={(r) => {
+          setEditing(false);
+          onEdited(r);
+        }}
+        onCancel={() => setEditing(false)}
+      />
+    );
+  }
+
   return (
     <div className="answered">
       <p className="hint" role="status">
-        {justSent ? "Thanks, your answer is in." : "You've answered this survey (one answer per citizen)."}
+        {saved === "sent"
+          ? "Thanks, your answer is in."
+          : saved === "edited"
+            ? "Your answer is updated."
+            : "You've answered this survey (one answer per citizen)."}
       </p>
       <blockquote>{response.response_text}</blockquote>
+      {canEdit && (
+        <p>
+          <button type="button" className="link-button strong" onClick={() => setEditing(true)}>
+            Edit my answer
+          </button>
+        </p>
+      )}
       {DEMO && (
         <>
           <p>Next: see it arrive on the official's side.</p>
