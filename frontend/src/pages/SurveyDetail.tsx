@@ -164,7 +164,9 @@ export default function SurveyDetail() {
             <ReportPart title="Decision signal">
               <p className="signal-line">
                 <SignalPill label={signalLabel(ai.decision_signal)} />
-                <span className="muted small">Confidence: {ai.confidence}</span>
+                <span className="muted small">
+                  AI's self-reported confidence: {ai.confidence} (not measured)
+                </span>
               </p>
               <p>{analysis.report.decision_rationale}</p>
             </ReportPart>

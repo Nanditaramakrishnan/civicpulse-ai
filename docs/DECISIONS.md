@@ -518,3 +518,6 @@ Next to the AI's advisory signal, an official sees what was actually decided, so
 
 **The AI report box says how often this AI matched human sentiment labels on unseen data, with a link to the Evaluation page.**
 Officials see the report's measured reliability where they read it, not only on a separate page. The number is read from the exported evaluation results for the exact provider, model and prompt that made the report, so a report from another model, another prompt or the offline fake shows no number rather than a borrowed one; an incomplete held-out run also shows none. It says "sentiment" because the 80% is sentiment accuracy; topics are measured differently (F1) on the Evaluation page.
+
+**The report labels the AI's confidence as "AI's self-reported confidence: high (not measured)".**
+The confidence is the model's own estimate, written into its answer; nothing checks it against reality, unlike the sentiment accuracy quoted above it. Plain "Confidence: high" next to a measured number could read as measured too.
