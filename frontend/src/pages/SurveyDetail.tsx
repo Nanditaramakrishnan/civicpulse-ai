@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { api, type AnalysisRead, type Sentiment, type Topic } from "../api/client";
@@ -31,6 +31,8 @@ export default function SurveyDetail() {
   const topic = isTopic(topicParam) ? topicParam : null;
   const sentiment = isSentiment(sentimentParam) ? sentimentParam : null;
   const responsesRef = useRef<HTMLElement>(null);
+  const reportRef = useRef<HTMLElement>(null);
+  const scrollToReport = useRef(false); // set after generating, so the page scrolls once the new report loads
   const { user } = useAuth();
   const [version, setVersion] = useState(0); // bumped to reload after a new report
   const mine = getMyAnswer();
@@ -43,6 +45,12 @@ export default function SurveyDetail() {
     [id, topic, sentiment, page.data],
   );
   const slow = useSlowHint(page.loading);
+
+  useEffect(() => {
+    if (!scrollToReport.current || !page.data) return;
+    scrollToReport.current = false;
+    reportRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [page.data]);
 
   const labelById = useMemo(() => {
     const map = new Map<number, Labels[number]>();
@@ -89,7 +97,7 @@ export default function SurveyDetail() {
             <>
               <p className="eyebrow">Demo · step 3 of 3</p>
               <p>
-                <strong>The new AI report includes your response.</strong> {isOwner && "Last step: record a decision below the AI's signal."}
+                <strong>The new AI report includes your response.</strong> {isOwner && "Last step: record a decision below the report."}
               </p>
             </>
           ) : (
@@ -105,80 +113,144 @@ export default function SurveyDetail() {
         </div>
       )}
 
-      {freshness && (
-        <div className={`freshness ${freshness.is_current ? "" : "stale"}`} role={freshness.is_current ? undefined : "status"}>
-          <FreshnessBadge current={freshness.is_current} />
-          <span>
-            AI report from {formatDate(freshness.analysed_at)} covering {plural(freshness.analysed_responses, "response")}
+      <section className="card">
+        <h2>Participation</h2>
+        <p className="big-number">
+          {participation.responses} <span className="muted">responses</span>
+        </p>
+        <DailyChart days={participation.per_day} />
+      </section>
+
+      {isOwner && survey.status !== "draft" && (
+        <AnalysisPanel
+          surveyId={id}
+          current={freshness ? freshness.is_current : null}
+          onDone={() => {
+            scrollToReport.current = true;
+            setVersion((v) => v + 1);
+          }}
+        />
+      )}
+
+      <section className="card report" ref={reportRef} aria-labelledby="report-heading">
+        <div className="report-head">
+          <h2 id="report-heading">AI report</h2>
+          {freshness && <FreshnessBadge current={freshness.is_current} />}
+        </div>
+        {!(ai && analysis && freshness) ? (
+          <p className="muted">This survey hasn't been analysed yet.</p>
+        ) : (
+          <>
+            <p className="muted small">
+              From {formatDate(freshness.analysed_at)}, covering {plural(freshness.analysed_responses, "response")} · {freshness.model}, prompt{" "}
+              {freshness.prompt_version}
+            </p>
             {!freshness.is_current && (
-              <>
-                {". "}
+              <p className="freshness stale" role="status">
                 {freshness.new_since > 0 && `${plural(freshness.new_since, "new response")} since then`}
                 {freshness.new_since > 0 && freshness.removed_since > 0 && ", "}
                 {freshness.removed_since > 0 && `${freshness.removed_since} withdrawn`}
                 {freshness.new_since === 0 && freshness.removed_since === 0 && "Responses were edited since then"}
-                {". The AI numbers below describe the responses as they were."}
-              </>
-            )}
-            <span className="muted"> · {freshness.model}, prompt {freshness.prompt_version}</span>
-          </span>
-        </div>
-      )}
-
-      <div className="grid-2">
-        <section className="card">
-          <h2>Participation</h2>
-          <p className="big-number">
-            {participation.responses} <span className="muted">responses</span>
-          </p>
-          <DailyChart days={participation.per_day} />
-        </section>
-
-        <section className="card">
-          <h2>Sentiment</h2>
-          {ai ? (
-            <>
-              <p className="big-number">
-                {sentimentLabel(ai.overall_sentiment)} <span className="muted">overall</span>
+                {". This report describes the responses as they were."}
               </p>
-              <SentimentStack
-                counts={Object.fromEntries(Object.entries(ai.sentiment).map(([k, v]) => [k, v.count]))}
-                label={`Sentiment of ${ai.labeled_responses} analysed responses`}
-              />
-              <SentimentLegend
-                counts={Object.fromEntries(Object.entries(ai.sentiment).map(([k, v]) => [k, v.count]))}
-                active={sentiment}
-                onSelect={(s) => setFilter({ sentiment: s })}
-              />
-              <p className="muted small">Select a sentiment to read those responses.</p>
-            </>
-          ) : (
-            <p className="muted">This survey hasn't been analysed yet.</p>
-          )}
-        </section>
-      </div>
+            )}
 
-      {isOwner && survey.status !== "draft" && (
-        <AnalysisPanel surveyId={id} current={freshness ? freshness.is_current : null} onDone={() => setVersion((v) => v + 1)} />
-      )}
+            <ReportPart title="Summary">
+              <p>{analysis.report.summary}</p>
+            </ReportPart>
 
-      {ai && analysis && (
-        <>
-          <section className="card signal-card">
-            <div className="signal-head">
-              <h2>AI decision signal</h2>
-              <SignalPill label={signalLabel(ai.decision_signal)} />
-              <span className="muted small">Confidence: {ai.confidence}</span>
-            </div>
-            <p>{analysis.report.decision_rationale}</p>
-            <p className="muted">{analysis.report.summary}</p>
+            <ReportPart title="Decision signal">
+              <p className="signal-line">
+                <SignalPill label={signalLabel(ai.decision_signal)} />
+                <span className="muted small">Confidence: {ai.confidence}</span>
+              </p>
+              <p>{analysis.report.decision_rationale}</p>
+            </ReportPart>
+
+            <ReportPart title="Key themes">
+              <ul className="items">
+                {analysis.report.key_themes.map((theme) => (
+                  <li key={theme.title}>
+                    <h4>{theme.title}</h4>
+                    <p>{theme.description}</p>
+                    <p className="meta">
+                      <span className={`dot sentiment-${theme.sentiment}`} aria-hidden="true" />
+                      {SENTIMENT_LABEL[theme.sentiment]} · {topicLabel(theme.topic)} · {plural(theme.supporting_response_ids.length, "response")}
+                    </p>
+                  </li>
+                ))}
+              </ul>
+            </ReportPart>
+
+            <ReportPart title="Concerns">
+              {analysis.report.concerns.length === 0 ? (
+                <p className="muted">None reported.</p>
+              ) : (
+                <ul className="items">
+                  {analysis.report.concerns.map((c) => (
+                    <li key={c.concern}>
+                      <p>{c.concern}</p>
+                      <p className="meta">{plural(c.supporting_response_ids.length, "response")}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </ReportPart>
+
+            <ReportPart title="Recommendations">
+              {analysis.report.recommendations.length === 0 ? (
+                <p className="muted">None given.</p>
+              ) : (
+                <ul className="items">
+                  {analysis.report.recommendations.map((r) => (
+                    <li key={r.recommendation}>
+                      <p>{r.recommendation}</p>
+                      <p className="meta">{r.rationale}</p>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </ReportPart>
+
+            <ReportPart title="Limitations">
+              {analysis.report.limitations.length === 0 ? (
+                <p className="muted">None reported.</p>
+              ) : (
+                <ul className="plain-list">
+                  {analysis.report.limitations.map((l) => (
+                    <li key={l}>{l}</li>
+                  ))}
+                </ul>
+              )}
+            </ReportPart>
+
             <p className="notice">{ai.advisory_notice}</p>
+          </>
+        )}
+      </section>
+
+      {ai && (
+        <section className="charts" aria-labelledby="charts-heading">
+          <h2 id="charts-heading">Charts from the AI report</h2>
+          <section className="card">
+            <h3>Sentiment</h3>
+            <p className="big-number">
+              {sentimentLabel(ai.overall_sentiment)} <span className="muted">overall</span>
+            </p>
+            <SentimentStack
+              counts={Object.fromEntries(Object.entries(ai.sentiment).map(([k, v]) => [k, v.count]))}
+              label={`Sentiment of ${ai.labeled_responses} analysed responses`}
+            />
+            <SentimentLegend
+              counts={Object.fromEntries(Object.entries(ai.sentiment).map(([k, v]) => [k, v.count]))}
+              active={sentiment}
+              onSelect={(s) => setFilter({ sentiment: s })}
+            />
+            <p className="muted small">Select a sentiment to read those responses.</p>
           </section>
 
-          {decisionPanel}
-
           <section className="card">
-            <h2>Topics</h2>
+            <h3>Topics</h3>
             <p className="muted small">
               Share of analysed responses that discuss each topic. A response can have up to three topics, so shares don't add up to 100%.
             </p>
@@ -214,63 +286,10 @@ export default function SurveyDetail() {
               </tbody>
             </table>
           </section>
-
-          <div className="grid-2">
-            <section className="card">
-              <h2>Key themes</h2>
-              <ul className="items">
-                {analysis.report.key_themes.map((theme) => (
-                  <li key={theme.title}>
-                    <h3>{theme.title}</h3>
-                    <p>{theme.description}</p>
-                    <p className="meta">
-                      <span className={`dot sentiment-${theme.sentiment}`} aria-hidden="true" />
-                      {SENTIMENT_LABEL[theme.sentiment]} · {topicLabel(theme.topic)} · {plural(theme.supporting_response_ids.length, "response")}
-                    </p>
-                  </li>
-                ))}
-              </ul>
-            </section>
-            <section className="card">
-              <h2>Concerns</h2>
-              <ul className="items">
-                {analysis.report.concerns.map((c) => (
-                  <li key={c.concern}>
-                    <p>{c.concern}</p>
-                    <p className="meta">{plural(c.supporting_response_ids.length, "response")}</p>
-                  </li>
-                ))}
-              </ul>
-              {analysis.report.recommendations.length > 0 && (
-                <>
-                  <h2 className="spaced">Recommendations</h2>
-                  <ul className="items">
-                    {analysis.report.recommendations.map((r) => (
-                      <li key={r.recommendation}>
-                        <p>{r.recommendation}</p>
-                        <p className="meta">{r.rationale}</p>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-            </section>
-          </div>
-
-          {analysis.report.limitations.length > 0 && (
-            <details className="card limitations">
-              <summary>Limitations the AI reported</summary>
-              <ul>
-                {analysis.report.limitations.map((l) => (
-                  <li key={l}>{l}</li>
-                ))}
-              </ul>
-            </details>
-          )}
-        </>
+        </section>
       )}
 
-      {!(ai && analysis) && decisionPanel}
+      {decisionPanel}
 
       <section className="responses" ref={responsesRef} aria-labelledby="responses-heading">
         <div className="responses-head">
@@ -327,5 +346,15 @@ export default function SurveyDetail() {
         )}
       </section>
     </article>
+  );
+}
+
+/** One titled part of the AI report. */
+function ReportPart({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className="report-part">
+      <h3>{title}</h3>
+      {children}
+    </div>
   );
 }

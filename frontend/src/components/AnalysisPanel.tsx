@@ -44,7 +44,7 @@ export default function AnalysisPanel({
   return (
     <section className="card action-card" aria-labelledby="analysis-heading">
       <div className="action-head">
-        <h2 id="analysis-heading">AI report</h2>
+        <h2 id="analysis-heading">Generate AI report</h2>
         {q && q.limit !== null && (
           <span className="muted small">
             {q.remaining} of {q.limit} AI analyses left today

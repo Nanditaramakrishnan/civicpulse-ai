@@ -911,18 +911,6 @@ tbody th {
   border-color: transparent;
 }
 
-.signal-head {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  flex-wrap: wrap;
-  margin-bottom: 8px;
-}
-
-.signal-head h2 {
-  margin: 0;
-}
-
 .topic-table th,
 .topic-table td {
   padding: 10px 8px;
@@ -958,7 +946,7 @@ tbody th {
   padding-top: 0;
 }
 
-.items h3 {
+.items h4 {
   margin: 0 0 4px;
   font-size: 0.98rem;
 }
@@ -971,21 +959,6 @@ tbody th {
 .meta {
   color: var(--muted);
   font-size: 0.82rem;
-}
-
-.spaced {
-  margin-top: 24px;
-}
-
-.limitations summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-
-.limitations ul {
-  margin: 10px 0 0;
-  color: var(--muted);
-  font-size: 0.92rem;
 }
 
 .responses {
@@ -1330,4 +1303,100 @@ td.over {
   display: flex;
   flex-wrap: wrap;
   gap: 10px;
+}
+
+/* ---------------------------------------------------------------- AI report */
+
+.report {
+  margin: 16px 0;
+  scroll-margin-top: 16px;
+}
+
+.report-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.report-head h2 {
+  margin: 0;
+  font-size: 1.25rem;
+}
+
+.report > .small {
+  margin: 6px 0 0;
+}
+
+.report .freshness {
+  margin: 12px 0 0;
+  color: var(--warning-text);
+}
+
+/* Each part of the report under its own small heading, separated by a rule. */
+.report-part {
+  margin-top: 20px;
+  padding-top: 16px;
+  border-top: 1px solid var(--border);
+}
+
+.report-part h3 {
+  margin: 0 0 8px;
+  color: var(--muted);
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.card .report-part > p {
+  margin: 0 0 6px;
+  color: var(--text);
+}
+
+.card .report-part > p.muted {
+  color: var(--muted);
+}
+
+.signal-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 12px;
+}
+
+.plain-list {
+  margin: 0;
+  padding-left: 1.2em;
+  font-size: 0.95rem;
+}
+
+.plain-list li {
+  margin: 4px 0;
+}
+
+.report > .notice {
+  margin-top: 20px;
+}
+
+.charts {
+  margin: 32px 0 16px;
+}
+
+.charts > h2 {
+  font-size: 1.1rem;
+}
+
+.charts > .card + .card {
+  margin-top: 16px;
+}
+
+.charts .card h3 {
+  margin: 0 0 4px;
+  font-size: 1.05rem;
+}
+
+
+.report-part .items li:last-child {
+  padding-bottom: 0;
 }
