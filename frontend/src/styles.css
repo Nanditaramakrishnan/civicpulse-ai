@@ -1441,3 +1441,7 @@ td.over {
 .decision-cell .small {
   font-weight: 400;
 }
+
+.report > .accuracy-line {
+  margin: 2px 0 0;
+}

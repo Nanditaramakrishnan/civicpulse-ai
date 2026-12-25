@@ -18,6 +18,7 @@ import {
   signalLabel,
   topicLabel,
 } from "../labels";
+import { heldoutAccuracyFor } from "../evaluation";
 import { useLoad } from "../useLoad";
 import { useSlowHint, WAKING_UP } from "../useSlowHint";
 
@@ -145,6 +146,7 @@ export default function SurveyDetail() {
               From {formatDate(freshness.analysed_at)}, covering {plural(freshness.analysed_responses, "response")} · {freshness.model}, prompt{" "}
               {freshness.prompt_version}
             </p>
+            <AccuracyLine report={freshness} />
             {!freshness.is_current && (
               <p className="freshness stale" role="status">
                 {freshness.new_since > 0 && `${plural(freshness.new_since, "new response")} since then`}
@@ -417,5 +419,18 @@ function Cited({
         </div>
       )}
     </div>
+  );
+}
+
+
+/** How often this exact AI setup matched human sentiment labels on unseen data: read from the evaluation results, never typed in. */
+function AccuracyLine({ report }: { report: { provider: string; model: string; prompt_version: string } }) {
+  const accuracy = heldoutAccuracyFor(report);
+  if (accuracy === null) return null; // not the evaluated model and prompt, so there is no measured number to quote
+  return (
+    <p className="muted small accuracy-line">
+      This AI matched human sentiment labels {Math.round(accuracy * 100)}% of the time on unseen data ·{" "}
+      <Link to="/evaluation">See how it's tested</Link>
+    </p>
   );
 }

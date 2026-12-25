@@ -515,3 +515,6 @@ The report already stored which responses support each theme and concern; showin
 
 **The Overview table shows each survey's latest official decision, or "Pending".**
 Next to the AI's advisory signal, an official sees what was actually decided, so the two can be compared at a glance. The overview reads the newest decision for every survey on the page in one query (PostgreSQL `DISTINCT ON`) rather than one query per survey. Drafts show a dash, since they can't be decided yet. The cell wraps onto two lines so the table still fits a laptop screen.
+
+**The AI report box says how often this AI matched human sentiment labels on unseen data, with a link to the Evaluation page.**
+Officials see the report's measured reliability where they read it, not only on a separate page. The number is read from the exported evaluation results for the exact provider, model and prompt that made the report, so a report from another model, another prompt or the offline fake shows no number rather than a borrowed one; an incomplete held-out run also shows none. It says "sentiment" because the 80% is sentiment accuracy; topics are measured differently (F1) on the Evaluation page.

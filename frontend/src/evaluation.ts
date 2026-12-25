@@ -50,3 +50,19 @@ export function productionHeldoutAccuracy(): number | null {
   const heldout = version?.splits.heldout;
   return heldout?.complete ? heldout.sentiment_accuracy : null;
 }
+
+/**
+ * Held-out sentiment accuracy for the exact setup that produced a report, or null when that
+ * setup wasn't evaluated (another model or prompt, the offline fake) or its held-out run is incomplete.
+ */
+export function heldoutAccuracyFor(
+  report: { provider: string; model: string; prompt_version: string },
+  versions: VersionResult[] = EVALUATION.versions,
+): number | null {
+  const version = versions.find(
+    (v) => v.provider === report.provider && v.model === report.model && v.prompt_version === report.prompt_version,
+  );
+  const heldout = version?.splits.heldout;
+  return heldout?.complete ? heldout.sentiment_accuracy : null;
+}
+
