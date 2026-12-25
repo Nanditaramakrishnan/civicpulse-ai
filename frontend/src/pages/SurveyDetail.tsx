@@ -194,7 +194,7 @@ export default function SurveyDetail() {
                 <ul className="items">
                   {analysis.report.concerns.map((c) => (
                     <li key={c.concern}>
-                      <p>{c.concern}</p>
+                      <p className="claim">{c.concern}</p>
                       <Cited surveyId={id} ids={c.supporting_response_ids} ownId={ownId} labelById={labelById} stale={!freshness.is_current} />
                     </li>
                   ))}
@@ -209,8 +209,8 @@ export default function SurveyDetail() {
                 <ul className="items">
                   {analysis.report.recommendations.map((r) => (
                     <li key={r.recommendation}>
-                      <p>{r.recommendation}</p>
-                      <p className="meta">{r.rationale}</p>
+                      <p className="claim">{r.recommendation}</p>
+                      <p className="meta">Why: {r.rationale}</p>
                     </li>
                   ))}
                 </ul>
@@ -221,9 +221,11 @@ export default function SurveyDetail() {
               {analysis.report.limitations.length === 0 ? (
                 <p className="muted">None reported.</p>
               ) : (
-                <ul className="plain-list">
+                <ul className="items">
                   {analysis.report.limitations.map((l) => (
-                    <li key={l}>{l}</li>
+                    <li key={l}>
+                      <p className="claim">{l}</p>
+                    </li>
                   ))}
                 </ul>
               )}

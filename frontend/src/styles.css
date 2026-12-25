@@ -875,13 +875,15 @@ tbody th {
   white-space: normal;
 }
 
-@media (max-width: 760px) {
+/* Below about 1080px the eight columns no longer fit, so each survey becomes a card instead of
+   hiding the right-hand columns behind a scroll. */
+@media (max-width: 1080px) {
   .survey-table thead {
     display: none;
   }
   .survey-table tr {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
     gap: 6px 12px;
     padding: 14px;
     border-bottom: 1px solid var(--border);
@@ -1403,14 +1405,10 @@ td.over {
   gap: 8px 12px;
 }
 
-.plain-list {
-  margin: 0;
-  padding-left: 1.2em;
-  font-size: 0.95rem;
-}
-
-.plain-list li {
-  margin: 4px 0;
+/* Concerns, recommendations and limitations: one style, the point in bold with any detail in a small grey line. */
+.card .items p.claim {
+  color: var(--text);
+  font-weight: 600;
 }
 
 .report > .notice {
