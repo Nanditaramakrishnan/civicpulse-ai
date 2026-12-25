@@ -27,23 +27,27 @@ const STEPS = [
 ];
 
 export default function Home() {
-  const { user, signIn, startAsCitizen } = useAuth();
-  const demo = DEMO; // a local copy, so TypeScript knows it stays non-null inside callbacks
+  const { user, enterAsCitizen, switchToOfficial } = useAuth();
   const navigate = useNavigate();
-  const [busy, setBusy] = useState(false);
+  const [busy, setBusy] = useState<"citizen" | "official" | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const slow = useSlowHint(busy);
+  const slow = useSlowHint(busy !== null);
 
-  async function start(action: () => Promise<unknown>, to: string) {
-    setBusy(true);
+  async function enter(side: "citizen" | "official") {
+    setBusy(side);
     setError(null);
     try {
-      await action();
-      navigate(to);
+      if (side === "citizen") {
+        await enterAsCitizen();
+        navigate("/demo/answer");
+      } else {
+        if (user?.role !== "government") await switchToOfficial();
+        navigate("/overview");
+      }
     } catch (e) {
       setError(e instanceof Error ? e.message : "Sign-in failed");
     } finally {
-      setBusy(false);
+      setBusy(null);
     }
   }
 
@@ -56,41 +60,46 @@ export default function Home() {
           Residents comment on a government proposal. CivicPulse summarizes what they said, highlights their main concerns, and
           measures how accurate its AI really is.
         </p>
+      </section>
 
+      {DEMO ? (
+        <section className="entry" aria-label="Try the demo">
+          <div className="entry-cards">
+            <article className="card entry-card citizen">
+              <span className="side-label">Citizen portal</span>
+              <h2>Citizen: answer a government survey</h2>
+              <p>Get a temporary resident account (no email or password) and share your view on an open proposal.</p>
+              <button type="button" className="button primary" onClick={() => enter("citizen")} disabled={busy !== null}>
+                {busy === "citizen" ? "One moment…" : "Enter as a citizen"}
+              </button>
+            </article>
+            <article className="card entry-card official">
+              <span className="side-label">Official dashboard</span>
+              <h2>Official: review responses, run the AI report and decide</h2>
+              <p>See every response, generate the AI analysis and record the final decision.</p>
+              <button type="button" className="button primary" onClick={() => enter("official")} disabled={busy !== null}>
+                {busy === "official" ? "One moment…" : "Enter as an official"}
+              </button>
+            </article>
+          </div>
+          <p className="hint">Tip: try the citizen side first, then switch to see your answer arrive.</p>
+          {slow && <p className="hint" role="status">{WAKING_UP}</p>}
+          {error && (
+            <p className="error" role="alert">
+              {error}
+            </p>
+          )}
+          <Link className="button" to="/evaluation">
+            See how the AI is tested
+          </Link>
+        </section>
+      ) : (
         <div className="actions">
-          {user?.role === "government" ? (
-            <Link className="button primary" to="/overview">
-              Open the dashboard
-            </Link>
-          ) : DEMO ? (
-            <button type="button" className="button primary" onClick={() => start(startAsCitizen, "/demo/answer")} disabled={busy}>
-              {busy ? "One moment…" : "Try as a citizen"}
-            </button>
-          ) : null}
           <Link className="button" to="/evaluation">
             See how the AI is tested
           </Link>
         </div>
-        {demo && user?.role !== "government" && (
-          <div className="demo-guide">
-            <p className="hint">No sign-up needed. The demo in three steps:</p>
-            <ol>
-              <li>Answer a survey as a citizen</li>
-              <li>Switch to the official view to see your response arrive</li>
-              <li>As the official, generate the AI report and record a decision</li>
-            </ol>
-            <button type="button" className="link-button" onClick={() => start(() => signIn(demo.email, demo.password), "/overview")} disabled={busy}>
-              Or go straight to the official view
-            </button>
-          </div>
-        )}
-        {slow && <p className="hint" role="status">{WAKING_UP}</p>}
-        {error && (
-          <p className="error" role="alert">
-            {error}
-          </p>
-        )}
-      </section>
+      )}
 
       <section className="steps" aria-label="How it works">
         {STEPS.map((step, i) => (

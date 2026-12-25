@@ -17,6 +17,8 @@ interface AuthState {
   switchToOfficial: () => Promise<UserRead>;
   /** Demo: back to the saved citizen; null if that sign-in has expired. */
   switchToCitizen: () => Promise<UserRead | null>;
+  /** Demo: the citizen side, reusing this visitor's citizen sign-in if they have one. */
+  enterAsCitizen: () => Promise<UserRead>;
 }
 
 const AuthContext = createContext<AuthState | null>(null);
@@ -82,9 +84,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  const enterAsCitizen = useCallback(async () => {
+    if (user?.is_guest) return user;
+    return (await switchToCitizen()) ?? startAsCitizen();
+  }, [user, switchToCitizen, startAsCitizen]);
+
   const value = useMemo(
-    () => ({ user, checking, signIn, signOut, startAsCitizen, switchToOfficial, switchToCitizen }),
-    [user, checking, signIn, signOut, startAsCitizen, switchToOfficial, switchToCitizen],
+    () => ({ user, checking, signIn, signOut, startAsCitizen, switchToOfficial, switchToCitizen, enterAsCitizen }),
+    [user, checking, signIn, signOut, startAsCitizen, switchToOfficial, switchToCitizen, enterAsCitizen],
   );
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 }
@@ -95,11 +102,12 @@ export function useAuth(): AuthState {
   return auth;
 }
 
-/** Officials' pages. Citizens and visitors are sent to the sign-in page. */
+/** Officials' pages. Demo citizens go back to their survey (e.g. right after switching sides); others to sign-in. */
 export function RequireOfficial({ children }: { children: ReactNode }) {
   const { user, checking } = useAuth();
   const location = useLocation();
   if (checking) return <p className="muted center">Loading…</p>;
+  if (user?.is_guest) return <Navigate to="/demo/answer" replace />;
   if (!user || user.role !== "government") {
     return <Navigate to="/login" replace state={{ from: location.pathname }} />;
   }

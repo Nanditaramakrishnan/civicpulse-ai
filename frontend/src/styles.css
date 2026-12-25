@@ -18,6 +18,13 @@
   --heat-base: #2a78d6; /* sequential blue for the confusion matrix */
   --warning-bg: #fff6e0;
   --warning-text: #7a4b00;
+  /* The two sides of the demo: teal for citizens (the site's accent), indigo for officials. */
+  --citizen: #0f766e;
+  --citizen-text: #ffffff;
+  --citizen-soft: #e6f4f2;
+  --official: #4338ca;
+  --official-text: #ffffff;
+  --official-soft: #eceefd;
   color-scheme: light;
 }
 
@@ -39,6 +46,12 @@
     --heat-base: #3987e5;
     --warning-bg: #2e2510;
     --warning-text: #f5c86b;
+    --citizen: #2dd4bf;
+    --citizen-text: #06201d;
+    --citizen-soft: #12302d;
+    --official: #a5b4fc;
+    --official-text: #141a3d;
+    --official-soft: #1d2246;
     color-scheme: dark;
   }
 }
@@ -81,6 +94,79 @@ code {
 
 .topbar {
   border-bottom: 1px solid var(--border);
+}
+
+/* Each side recolours the site's accent, so buttons, links and banners match the band. */
+.shell[data-side="citizen"] {
+  --accent: var(--citizen);
+  --accent-text: var(--citizen-text);
+  --accent-soft: var(--citizen-soft);
+}
+
+.shell[data-side="official"] {
+  --accent: var(--official);
+  --accent-text: var(--official-text);
+  --accent-soft: var(--official-soft);
+}
+
+.side-band {
+  background: var(--accent-soft);
+  border-bottom: 3px solid var(--accent);
+}
+
+.side-band-inner {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 10px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+  font-size: 0.92rem;
+}
+
+.side-band .error {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.side-label {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.side-text {
+  flex: 1 1 260px;
+}
+
+.side-switch {
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  background: var(--bg);
+  color: var(--accent);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.side-switch:hover {
+  background: var(--accent);
+  color: var(--accent-text);
+}
+
+.side-switch:disabled {
+  opacity: 0.6;
+  cursor: progress;
 }
 
 .topbar-inner,
@@ -139,21 +225,6 @@ code {
   padding: 0;
   font: inherit;
   cursor: pointer;
-}
-
-.account {
-  display: inline-flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.badge {
-  font-size: 0.75rem;
-  font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
 }
 
 .content {
@@ -272,7 +343,7 @@ code {
 
 .hero {
   max-width: 720px;
-  padding: 24px 0 40px;
+  padding: 24px 0 28px;
 }
 
 .eyebrow {
@@ -306,6 +377,53 @@ code {
   grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
   gap: 16px;
   margin: 16px 0 0;
+}
+
+.entry {
+  margin: 0 0 32px;
+}
+
+.entry-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+  margin-bottom: 12px;
+}
+
+/* Each card previews its side's colours, whichever side the visitor is on now. */
+.entry-card.citizen {
+  --accent: var(--citizen);
+  --accent-text: var(--citizen-text);
+  --accent-soft: var(--citizen-soft);
+}
+
+.entry-card.official {
+  --accent: var(--official);
+  --accent-text: var(--official-text);
+  --accent-soft: var(--official-soft);
+}
+
+.card.entry-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  border-top: 4px solid var(--accent);
+  background: var(--accent-soft);
+}
+
+.entry-card h2 {
+  font-size: 1.2rem;
+}
+
+.entry-card p {
+  flex: 1;
+  margin-bottom: 16px;
+  color: var(--text);
+}
+
+.entry > .hint {
+  margin: 0 0 16px;
 }
 
 .notice.home-advisory {
@@ -1057,20 +1175,6 @@ td.over {
 }
 
 /* ---------------------------------------------------------------- demo journey */
-
-.demo-guide {
-  margin-top: 18px;
-}
-
-.demo-guide ol {
-  margin: 6px 0 10px;
-  padding-left: 1.3em;
-  color: var(--text);
-}
-
-.demo-guide li {
-  margin: 4px 0;
-}
 
 .demo-step {
   margin: 0 0 20px;

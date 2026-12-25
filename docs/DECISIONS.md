@@ -486,3 +486,15 @@ The browser remembers the id it got back when submitting and the guest's sign-in
 
 **The survey page shows the official's next action in place: AI analyses left today, a "Generate AI report" button, and a decision form under the AI's advisory signal.**
 When the day's analyses are used up, the latest report stays visible with a note saying when the limit resets. A short banner follows the visitor's progress (step 2, then step 3). Surveys now say whether they belong to the demo (`is_demo`), so the citizen page offers only surveys a visitor may answer.
+
+## Step 29: Two equal ways in, and two sides that look different (Phase F)
+
+**The Home page offers two equal cards: "Enter as a citizen" and "Enter as an official", with a tip to try the citizen side first.**
+The official side was only a small grey link, so visitors who came to see the dashboard missed it. Both entries now have the same weight; the tip still suggests the order that shows the full path. Rejected keeping the citizen button primary, because the two audiences (residents and reviewers of the dashboard) are equally likely.
+
+**Every signed-in page shows which side the visitor is on: a teal "Citizen portal" band or an indigo "Official dashboard" band under the top bar, with a button to switch sides.**
+The band recolours the page's accent too (buttons, links, banners, charts), so the two sides are told apart at a glance, not only by reading a label. The side comes from who is signed in (a citizen or a government user), not from the page address, so it is always right. The colours are tokens with their own dark-mode values. Rejected separate page layouts for each side: more code to keep in step for a difference that colour and a label already make clear.
+
+**A demo citizen who lands on an officials-only page is sent to their survey instead of the sign-in page.**
+Switching to the citizen side while on an official page would otherwise show "Sign in", which looks like an error.
+

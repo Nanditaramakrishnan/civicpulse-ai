@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from "react";
-import { Link, useNavigate, useParams, useSearchParams } from "react-router-dom";
+import { Link, useParams, useSearchParams } from "react-router-dom";
 
 import { api, type AnalysisRead, type Sentiment, type Topic } from "../api/client";
 import { useAuth } from "../auth";
@@ -31,8 +31,7 @@ export default function SurveyDetail() {
   const topic = isTopic(topicParam) ? topicParam : null;
   const sentiment = isSentiment(sentimentParam) ? sentimentParam : null;
   const responsesRef = useRef<HTMLElement>(null);
-  const { user, switchToCitizen } = useAuth();
-  const navigate = useNavigate();
+  const { user } = useAuth();
   const [version, setVersion] = useState(0); // bumped to reload after a new report
   const mine = getMyAnswer();
   const ownId = mine?.surveyId === id ? mine.responseId : null;
@@ -103,9 +102,6 @@ export default function SurveyDetail() {
               </p>
             </>
           )}
-          <button type="button" className="link-button" onClick={() => switchToCitizen().finally(() => navigate("/demo/answer"))}>
-            Back to the citizen view
-          </button>
         </div>
       )}
 

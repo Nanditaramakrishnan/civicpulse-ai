@@ -12,7 +12,7 @@ const MAX_ANSWER = 500;
 
 /** Demo step 1: answer an open demo survey as a temporary citizen. */
 export default function Answer() {
-  const { user, checking, startAsCitizen, switchToCitizen } = useAuth();
+  const { user, checking, enterAsCitizen } = useAuth();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const slow = useSlowHint(busy);
@@ -46,7 +46,7 @@ export default function Answer() {
             type="button"
             className="button primary"
             disabled={busy}
-            onClick={() => act(async () => (official && (await switchToCitizen())) || startAsCitizen())}
+            onClick={() => act(enterAsCitizen)}
           >
             {busy ? "One moment…" : official ? "Back to the citizen view" : "Start as a citizen"}
           </button>

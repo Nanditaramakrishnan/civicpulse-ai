@@ -10,12 +10,14 @@ officials, and the project **measures how far that report can be trusted** again
 
 ## How to try it
 
-**1. Answer a survey as a citizen.** On the [live site](https://civicpulse-ai-black.vercel.app), choose **Try as a
-citizen**. You get a temporary account (no email or password) and answer the open survey.
+**1. Answer a survey as a citizen.** On the [live site](https://civicpulse-ai-black.vercel.app), choose **Enter as a
+citizen**. You get a temporary account (no email or password) and answer the open survey. (You can also go straight
+in with **Enter as an official**.)
 
 <img src="docs/screenshots/demo-citizen.png" alt="The citizen page: the open survey and the visitor's submitted answer, with a button to see it as an official" width="720">
 
-**2. Switch to the official view to see your response arrive.** Choose **See it as an official →**. Your answer is
+**2. Switch to the official view to see your response arrive.** Choose **See it as an official →** (or the switch
+button in the coloured band at the top: teal for the citizen portal, indigo for the official dashboard). Your answer is
 counted straight away and highlighted as "Your response", and the AI report is marked Outdated because it no longer
 covers every response.
 
