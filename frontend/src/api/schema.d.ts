@@ -921,6 +921,10 @@ export interface components {
             analysis_is_current: boolean | null;
             /** Created By Me */
             created_by_me: boolean;
+            /** Decided At */
+            decided_at: string | null;
+            /** @description the latest official decision; null while pending */
+            decision: components["schemas"]["DecisionOutcome"] | null;
             /**
              * Decision Signal
              * @description ADVISORY ONLY

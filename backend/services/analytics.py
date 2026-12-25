@@ -13,11 +13,12 @@ from dataclasses import dataclass, field
 from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import func, select
+from sqlalchemy.dialects.postgresql import distinct_on
 from sqlalchemy.orm import Session
 
 from llm.analyzer import AnalysisInputError
-from models import AnalysisReport, Response, Survey, User
-from models.enums import SurveyStatus
+from models import AnalysisReport, Response, Survey, SurveyDecision, User
+from models.enums import DecisionOutcome, SurveyStatus
 from schemas.report import Sentiment, Topic
 from services.analysis import latest_report, prepare_survey_analysis
 
@@ -217,6 +218,8 @@ class SurveySummary:
     overall_sentiment: str | None = None
     decision_signal: str | None = None
     analysis_is_current: bool | None = None
+    decision: DecisionOutcome | None = None
+    decided_at: datetime | None = None
 
 
 @dataclass
@@ -269,6 +272,16 @@ def overview(
             .group_by(Response.survey_id)
         )
     }
+    # The newest official decision per survey, in one query (PostgreSQL DISTINCT ON).
+    latest_decisions = {
+        d.survey_id: d
+        for d in db.scalars(
+            select(SurveyDecision)
+            .where(SurveyDecision.survey_id.in_([s.id for s in page]))
+            .order_by(SurveyDecision.survey_id, SurveyDecision.decided_at.desc(), SurveyDecision.id.desc())
+            .ext(distinct_on(SurveyDecision.survey_id))
+        )
+    }
     for survey in page:
         count, last = per_survey.get(survey.id, (0, None))
         summary = SurveySummary(survey.id, survey.title, survey.status, survey.created_by == user.id, count, last)
@@ -278,5 +291,7 @@ def overview(
             summary.overall_sentiment = report.report["overall_sentiment"]
             summary.decision_signal = report.report["decision_signal"]
             summary.analysis_is_current = report_freshness(db, survey, report).is_current
+        if (decision := latest_decisions.get(survey.id)) is not None:
+            summary.decision, summary.decided_at = decision.outcome, decision.decided_at
         result.surveys.append(summary)
     return result

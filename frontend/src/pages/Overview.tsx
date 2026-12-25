@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 import { api } from "../api/client";
 import { FreshnessBadge, SignalPill, StatusBadge } from "../components/badges";
-import { formatDate, sentimentLabel, signalLabel } from "../labels";
+import { formatDate, OUTCOME_DONE, sentimentLabel, signalLabel } from "../labels";
 import { useLoad } from "../useLoad";
 import { useSlowHint, WAKING_UP } from "../useSlowHint";
 
@@ -48,6 +48,7 @@ export default function Overview() {
               <th scope="col">Last response</th>
               <th scope="col">Overall sentiment</th>
               <th scope="col">AI signal</th>
+              <th scope="col">Decision</th>
               <th scope="col">Report</th>
             </tr>
           </thead>
@@ -69,6 +70,18 @@ export default function Overview() {
                 </td>
                 <td data-label="AI signal">
                   {s.decision_signal ? <SignalPill label={signalLabel(s.decision_signal)} /> : "—"}
+                </td>
+                <td data-label="Decision">
+                  {s.decision ? (
+                    <span className="decision-cell">
+                      {OUTCOME_DONE[s.decision]}
+                      <span className="muted small">{formatDate(s.decided_at)}</span>
+                    </span>
+                  ) : s.status === "draft" ? (
+                    "—"
+                  ) : (
+                    <span className="muted">Pending</span>
+                  )}
                 </td>
                 <td data-label="Report">
                   <FreshnessBadge current={s.analysis_is_current} />

@@ -512,3 +512,6 @@ The page said "New AI report ready" but had no box by that name: the summary sat
 
 **Each key theme and concern in the AI report opens the exact responses the AI cited for it.**
 The report already stored which responses support each theme and concern; showing them lets an official check a claim instead of trusting it. The responses list gained an `ids` filter (at most 500, only from that survey, still without authors), and the cited answers open in place under the claim, in the same style as the main list, with "Your response" pinned. If a cited response was withdrawn, or the report is outdated so answers may have been edited, a note says so. Rejected reusing the topic filter: the AI's theme is not the same as a topic label, so it would show a different set of responses.
+
+**The Overview table shows each survey's latest official decision, or "Pending".**
+Next to the AI's advisory signal, an official sees what was actually decided, so the two can be compared at a glance. The overview reads the newest decision for every survey on the page in one query (PostgreSQL `DISTINCT ON`) rather than one query per survey. Drafts show a dash, since they can't be decided yet. The cell wraps onto two lines so the table still fits a laptop screen.

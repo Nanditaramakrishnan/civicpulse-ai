@@ -10,8 +10,8 @@ from datetime import UTC, datetime, timedelta
 import pytest
 from sqlalchemy import select
 
-from models import AnalysisReport, Response, Survey, User
-from models.enums import AnalysisPurpose, AnalysisStatus, SurveyStatus, UserRole
+from models import AnalysisReport, Response, Survey, SurveyDecision, User
+from models.enums import AnalysisPurpose, AnalysisStatus, DecisionOutcome, SurveyStatus, UserRole
 from schemas.analysis import ADVISORY_NOTICE
 from services.analysis import prepare_survey_analysis
 from services.analytics import label_stats
@@ -276,6 +276,23 @@ def test_overview_mine_and_pagination(client, db, gov, gov_headers, analysed):
     assert [row["title"] for row in page["surveys"]] == ["Not mine"]
     assert page["total_responses"] == 6  # totals always cover every survey, not just the page
     assert sum(page["surveys_by_status"].values()) == 3
+
+
+def test_overview_shows_each_surveys_latest_decision(client, db, gov, gov_headers, analysed):
+    survey, _ = analysed
+    pending, _ = make_survey(db, gov, title="Pending")
+    for outcome, at in [
+        (DecisionOutcome.REJECT, DAY1 + timedelta(days=3)),
+        (DecisionOutcome.APPROVE_WITH_CHANGES, DAY1 + timedelta(days=5)),  # the newest one wins
+        (DecisionOutcome.APPROVE, DAY1 + timedelta(days=4)),
+    ]:
+        db.add(SurveyDecision(survey_id=survey.id, decided_by=gov.id, outcome=outcome, reason="Because.", decided_at=at))
+    db.commit()
+
+    rows = {row["title"]: row for row in client.get("/analytics/overview", headers=gov_headers).json()["surveys"]}
+    assert rows["Bike lanes"]["decision"] == "approve_with_changes"
+    assert datetime.fromisoformat(rows["Bike lanes"]["decided_at"]) == DAY1 + timedelta(days=5)
+    assert (rows["Pending"]["decision"], rows["Pending"]["decided_at"]) == (None, None)
 
 
 # ---------------------------------------------------------------- drill-down

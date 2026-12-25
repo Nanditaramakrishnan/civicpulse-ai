@@ -2,7 +2,7 @@ from datetime import date, datetime
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from models.enums import SurveyStatus
+from models.enums import DecisionOutcome, SurveyStatus
 from schemas.analysis import ADVISORY_NOTICE
 
 
@@ -84,6 +84,8 @@ class SurveySummaryRead(_Read):
     overall_sentiment: str | None
     decision_signal: str | None = Field(description="ADVISORY ONLY")
     analysis_is_current: bool | None
+    decision: DecisionOutcome | None = Field(description="the latest official decision; null while pending")
+    decided_at: datetime | None
 
 
 class OverviewRead(_Read):

@@ -834,7 +834,13 @@ tbody th {
 }
 
 .survey-table tbody th {
-  min-width: 260px;
+  min-width: 180px;
+}
+
+/* "Approved with changes" wraps under its date rather than widening the table. */
+.survey-table td[data-label="Decision"] {
+  min-width: 120px;
+  white-space: normal;
 }
 
 @media (max-width: 760px) {
@@ -1424,4 +1430,14 @@ td.over {
 
 .cited-list .response-list {
   margin: 0;
+}
+
+.decision-cell {
+  display: inline-flex;
+  flex-direction: column;
+  font-weight: 600;
+}
+
+.decision-cell .small {
+  font-weight: 400;
 }

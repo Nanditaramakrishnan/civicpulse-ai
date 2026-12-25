@@ -1158,6 +1158,29 @@
             "title": "Created By Me",
             "type": "boolean"
           },
+          "decided_at": {
+            "anyOf": [
+              {
+                "format": "date-time",
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Decided At"
+          },
+          "decision": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/DecisionOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "the latest official decision; null while pending"
+          },
           "decision_signal": {
             "anyOf": [
               {
@@ -1219,7 +1242,9 @@
           "analysed_at",
           "overall_sentiment",
           "decision_signal",
-          "analysis_is_current"
+          "analysis_is_current",
+          "decision",
+          "decided_at"
         ],
         "title": "SurveySummaryRead",
         "type": "object"
