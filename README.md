@@ -11,23 +11,26 @@ officials, and the project **measures how far that report can be trusted** again
 ## How to try it
 
 **1. Answer a survey as a citizen.** On the [live site](https://civicpulse-ai-black.vercel.app), choose **Enter as a
-citizen**. You get a temporary account (no email or password) and answer the open survey. (You can also go straight
-in with **Enter as an official**.)
+citizen**. You get a temporary account (no email or password) and answer the open survey. You can edit your answer
+while the survey is open. (You can also go straight in with **Enter as an official**.)
 
-<img src="docs/screenshots/demo-citizen.png" alt="The citizen page: the open survey and the visitor's submitted answer, with a button to see it as an official" width="720">
+<img src="docs/screenshots/demo-citizen.png" alt="The citizen portal: the open survey with an answer being typed, a 500-character counter and the rules for demo answers" width="720">
 
 **2. Switch to the official view to see your response arrive.** Choose **See it as an official →** (or the switch
 button in the coloured band at the top: teal for the citizen portal, indigo for the official dashboard). Your answer is
-counted straight away and highlighted as "Your response", and the AI report is marked Outdated because it no longer
-covers every response.
+counted straight away and pinned as "Your response". The AI report is marked Outdated until a new one covers it; after
+that, your response carries the AI's sentiment and topic labels.
 
-<img src="docs/screenshots/demo-your-response.png" alt="The official's response list, with the visitor's answer pinned at the top as Your response and not yet in the AI report" width="720">
+<img src="docs/screenshots/demo-your-response.png" alt="The official's response list, with the visitor's answer pinned at the top as Your response and labeled Negative, Cost and budget, Housing, Local economy" width="720">
 
-**3. As the official, generate the AI report and record a decision.** Generate a new report (all visitors share 3 AI
-analyses a day; when they're used up, the latest report stays visible). Then record the decision: approve, approve with
-changes or reject, with a reason. The AI's signal is only advisory.
+**3. As the official, generate the AI report and record a decision.** Choose **Generate AI report** (all visitors share
+3 AI analyses a day; when they're used up, the latest report stays visible). The report shows its summary, a decision
+signal with its reason, key themes, concerns, recommendations and limitations. Then record the decision: approve,
+approve with changes or reject, with a reason. The AI's signal is only advisory.
 
-<img src="docs/screenshots/demo-decision.png" alt="The decision panel: the latest decision with its reason and whether its AI report was up to date, and the form to record a new one" width="720">
+<img src="docs/screenshots/demo-report.png" alt="The AI report from Gemini, marked Current and covering 35 responses: the summary, the decision signal Proceed with changes with high confidence and its reason, and five key themes" width="720">
+
+<img src="docs/screenshots/demo-decision.png" alt="The decision panel: the official's decision, Approved with changes, with its reason and a note that it was based on an up-to-date AI report, and the form to record a new one" width="720">
 
 Visitor answers, reports and decisions are removed at the start of each UTC day, so every visitor starts from the same
 sample data.
