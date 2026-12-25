@@ -1,9 +1,19 @@
 import type { SurveyRead } from "../api/client";
 
-const STATUS_LABEL: Record<SurveyRead["status"], string> = { draft: "Draft", open: "Open", closed: "Closed" };
+const STATUS_LABEL: Record<SurveyRead["status"], string> = {
+  draft: "Draft",
+  open: "Open for responses",
+  closed: "Closed",
+};
 
+/** A survey's status as plain text with a coloured dot: a state, not something to click. */
 export function StatusBadge({ status }: { status: SurveyRead["status"] }) {
-  return <span className={`pill status-${status}`}>{STATUS_LABEL[status]}</span>;
+  return (
+    <span className={`status status-${status}`}>
+      <span className="status-dot" aria-hidden="true" />
+      {STATUS_LABEL[status]}
+    </span>
+  );
 }
 
 /** Whether the AI numbers still describe today's responses. Icon + text, never color alone. */

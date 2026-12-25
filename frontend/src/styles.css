@@ -25,6 +25,7 @@
   --official: #4338ca;
   --official-text: #ffffff;
   --official-soft: #eceefd;
+  --status-open: #16a34a;
   color-scheme: light;
 }
 
@@ -52,6 +53,7 @@
     --official: #a5b4fc;
     --official-text: #141a3d;
     --official-soft: #1d2246;
+    --status-open: #4ade80;
     color-scheme: dark;
   }
 }
@@ -528,15 +530,45 @@ code {
   white-space: nowrap;
 }
 
-.status-open {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-
-.status-closed,
-.status-draft,
 .fresh-none {
   color: var(--muted);
+}
+
+/* Survey status: a dot and a word, deliberately unlike the bordered pills and buttons. */
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.88rem;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.status-open .status-dot {
+  background: var(--status-open);
+}
+
+.status-closed {
+  color: var(--muted);
+}
+
+.status-closed .status-dot {
+  background: var(--muted);
+}
+
+.status-draft {
+  color: var(--muted);
+}
+
+.status-draft .status-dot {
+  border: 1.5px solid var(--muted);
 }
 
 .fresh-current {
@@ -834,7 +866,7 @@ tbody th {
 }
 
 .survey-table tbody th {
-  min-width: 180px;
+  min-width: 170px;
 }
 
 /* "Approved with changes" wraps under its date rather than widening the table. */
@@ -1444,4 +1476,23 @@ td.over {
 
 .report > .accuracy-line {
   margin: 2px 0 0;
+}
+
+/* In the Overview table "Open for responses" may wrap rather than widen the table. */
+.survey-table .status {
+  align-items: baseline;
+  white-space: normal;
+}
+
+.survey-table td[data-label="Status"] {
+  min-width: 80px;
+  white-space: normal;
+}
+
+.survey-table .status-dot {
+  transform: translateY(-1px);
+}
+
+.title-row .status {
+  margin: 6px 0 8px;
 }
