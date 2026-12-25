@@ -63,6 +63,9 @@ def list_responses(
     offset: int = Query(0, ge=0),
     topic: Topic | None = Query(None, description="only responses the latest AI report labeled with this topic"),
     sentiment: Sentiment | None = Query(None, description="only responses the latest AI report labeled with this sentiment"),
+    ids: list[int] | None = Query(
+        None, max_length=500, description="only these responses, e.g. the ones an AI report cites for a theme or concern"
+    ),
 ):
     """Government only. Responses are returned without the author's identity.
 
@@ -70,6 +73,7 @@ def list_responses(
     labels are returned (409 if the survey hasn't been analysed). The headers
     `X-Analysis-Report-Id` and `X-Analysis-Current` say which report was used and
     whether responses changed since; responses added after it are never included.
+    With `ids`, only those responses (from this survey) are returned; it combines with the filters above.
     """
     try:
         survey = survey_service.get_visible_survey(db, survey_id, user)
@@ -87,6 +91,9 @@ def list_responses(
         only_ids = match.response_ids
         http_response.headers["X-Analysis-Report-Id"] = str(match.freshness.report_id)
         http_response.headers["X-Analysis-Current"] = str(match.freshness.is_current).lower()
+    if ids is not None:
+        allowed = None if only_ids is None else set(only_ids)
+        only_ids = [i for i in ids if allowed is None or i in allowed]
     return response_service.list_responses(db, survey_id, limit=limit, offset=offset, only_ids=only_ids)
 
 

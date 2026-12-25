@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { useEffect, useId, useMemo, useRef, useState, type ReactNode } from "react";
 import { Link, useParams, useSearchParams } from "react-router-dom";
 
-import { api, type AnalysisRead, type Sentiment, type Topic } from "../api/client";
+import { api, type AnalysisRead, type ResponseRead, type Sentiment, type Topic } from "../api/client";
 import { useAuth } from "../auth";
 import AnalysisPanel from "../components/AnalysisPanel";
 import { FreshnessBadge, SignalPill, StatusBadge } from "../components/badges";
@@ -175,8 +175,9 @@ export default function SurveyDetail() {
                     <p>{theme.description}</p>
                     <p className="meta">
                       <span className={`dot sentiment-${theme.sentiment}`} aria-hidden="true" />
-                      {SENTIMENT_LABEL[theme.sentiment]} · {topicLabel(theme.topic)} · {plural(theme.supporting_response_ids.length, "response")}
+                      {SENTIMENT_LABEL[theme.sentiment]} · {topicLabel(theme.topic)}
                     </p>
+                    <Cited surveyId={id} ids={theme.supporting_response_ids} ownId={ownId} labelById={labelById} stale={!freshness.is_current} />
                   </li>
                 ))}
               </ul>
@@ -190,7 +191,7 @@ export default function SurveyDetail() {
                   {analysis.report.concerns.map((c) => (
                     <li key={c.concern}>
                       <p>{c.concern}</p>
-                      <p className="meta">{plural(c.supporting_response_ids.length, "response")}</p>
+                      <Cited surveyId={id} ids={c.supporting_response_ids} ownId={ownId} labelById={labelById} stale={!freshness.is_current} />
                     </li>
                   ))}
                 </ul>
@@ -319,28 +320,9 @@ export default function SurveyDetail() {
           <>
             <p className="count">{plural(responses.data.length, "response")}</p>
             <ol className="response-list">
-              {ownFirst(responses.data, ownId).map((r) => {
-                const label = labelById.get(r.id);
-                const own = r.id === ownId;
-                return (
-                  <li key={r.id} className={own ? "own" : undefined}>
-                    {(own || r.from_visitor) && <span className={`tag ${own ? "tag-own" : ""}`}>{own ? "Your response" : "Visitor response"}</span>}
-                    <p>{r.response_text}</p>
-                    <p className="meta">
-                      {formatDate(r.submitted_at)}
-                      {label ? (
-                        <>
-                          {" · "}
-                          <span className={`dot sentiment-${label.sentiment}`} aria-hidden="true" />
-                          {SENTIMENT_LABEL[label.sentiment]} · {label.topics.map(topicLabel).join(", ")}
-                        </>
-                      ) : (
-                        analysed && " · Not in the AI report yet"
-                      )}
-                    </p>
-                  </li>
-                );
-              })}
+              {ownFirst(responses.data, ownId).map((r) => (
+                <ResponseItem key={r.id} response={r} own={r.id === ownId} label={labelById.get(r.id)} analysed={analysed} />
+              ))}
             </ol>
           </>
         )}
@@ -355,6 +337,85 @@ function ReportPart({ title, children }: { title: string; children: ReactNode })
     <div className="report-part">
       <h3>{title}</h3>
       {children}
+    </div>
+  );
+}
+
+type Label = Labels[number];
+
+function ResponseItem({ response: r, own, label, analysed }: { response: ResponseRead; own: boolean; label?: Label; analysed: boolean }) {
+  return (
+    <li className={own ? "own" : undefined}>
+      {(own || r.from_visitor) && <span className={`tag ${own ? "tag-own" : ""}`}>{own ? "Your response" : "Visitor response"}</span>}
+      <p>{r.response_text}</p>
+      <p className="meta">
+        {formatDate(r.submitted_at)}
+        {label ? (
+          <>
+            {" · "}
+            <span className={`dot sentiment-${label.sentiment}`} aria-hidden="true" />
+            {SENTIMENT_LABEL[label.sentiment]} · {label.topics.map(topicLabel).join(", ")}
+          </>
+        ) : (
+          analysed && " · Not in the AI report yet"
+        )}
+      </p>
+    </li>
+  );
+}
+
+/** "Show the 5 cited responses": the exact responses the AI cited for a theme or concern, so its claim can be checked. */
+function Cited({
+  surveyId,
+  ids,
+  ownId,
+  labelById,
+  stale,
+}: {
+  surveyId: number;
+  ids: number[];
+  ownId: number | null;
+  labelById: Map<number, Label>;
+  stale: boolean;
+}) {
+  const unique = useMemo(() => [...new Set(ids)], [ids]);
+  const [open, setOpen] = useState(false);
+  const [data, setData] = useState<ResponseRead[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  const listId = useId();
+
+  function toggle() {
+    setOpen((o) => !o);
+    if (data || unique.length === 0) return;
+    setError(null);
+    api.citedResponses(surveyId, unique).then(setData, (e: unknown) => setError(e instanceof Error ? e.message : "Couldn't load the responses."));
+  }
+
+  if (unique.length === 0) return <p className="meta">No responses cited.</p>;
+  const missing = data ? unique.length - data.length : 0;
+
+  return (
+    <div className="cited">
+      <button type="button" className="link-button strong cited-toggle" aria-expanded={open} aria-controls={listId} onClick={toggle}>
+        {`${open ? "Hide" : "Show"} the ${plural(unique.length, "cited response")} ${open ? "▴" : "▾"}`}
+      </button>
+      {open && (
+        <div id={listId} className="cited-list">
+          {error && <p className="error" role="alert">{error}</p>}
+          {!data && !error && <p className="meta">Loading…</p>}
+          {data && (
+            <>
+              {missing > 0 && <p className="meta">{plural(missing, "cited response")} {missing === 1 ? "was" : "were"} withdrawn since the report.</p>}
+              {stale && <p className="meta">This report is outdated, so some of these answers may have been edited since.</p>}
+              <ol className="response-list">
+                {ownFirst(data, ownId).map((r) => (
+                  <ResponseItem key={r.id} response={r} own={r.id === ownId} label={labelById.get(r.id)} analysed />
+                ))}
+              </ol>
+            </>
+          )}
+        </div>
+      )}
     </div>
   );
 }

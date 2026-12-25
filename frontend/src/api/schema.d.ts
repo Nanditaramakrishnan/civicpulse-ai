@@ -303,6 +303,7 @@ export interface paths {
          *     labels are returned (409 if the survey hasn't been analysed). The headers
          *     `X-Analysis-Report-Id` and `X-Analysis-Current` say which report was used and
          *     whether responses changed since; responses added after it are never included.
+         *     With `ids`, only those responses (from this survey) are returned; it combines with the filters above.
          */
         get: operations["list_responses_surveys__survey_id__responses_get"];
         put?: never;
@@ -1616,6 +1617,8 @@ export interface operations {
                 topic?: components["schemas"]["Topic"] | null;
                 /** @description only responses the latest AI report labeled with this sentiment */
                 sentiment?: components["schemas"]["Sentiment"] | null;
+                /** @description only these responses, e.g. the ones an AI report cites for a theme or concern */
+                ids?: number[] | null;
             };
             header?: never;
             path: {

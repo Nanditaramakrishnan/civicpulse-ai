@@ -126,10 +126,11 @@ export interface ResponseFilter {
   sentiment?: Sentiment;
 }
 
-function query(params: Record<string, string | number | undefined>): string {
+function query(params: Record<string, string | number | number[] | undefined>): string {
   const search = new URLSearchParams();
   for (const [key, value] of Object.entries(params)) {
-    if (value !== undefined) search.set(key, String(value));
+    if (Array.isArray(value)) value.forEach((v) => search.append(key, String(v)));
+    else if (value !== undefined) search.set(key, String(value));
   }
   const text = search.toString();
   return text ? `?${text}` : "";
@@ -151,6 +152,8 @@ export const api = {
   },
   responses: (id: number, filter: ResponseFilter = {}, limit = 100, offset = 0) =>
     request<ResponseRead[]>(`/surveys/${id}/responses${query({ ...filter, limit, offset })}`),
+  /** Exactly these responses, e.g. the ones an AI report cites for a theme or concern. */
+  citedResponses: (id: number, ids: number[]) => request<ResponseRead[]>(`/surveys/${id}/responses${query({ ids, limit: 500 })}`),
   openSurveys: () => request<SurveyRead[]>(`/surveys${query({ status: "open" })}`),
   submitResponse: (id: number, text: string) => send<ResponseRead>("POST", `/surveys/${id}/responses`, { response_text: text }),
   updateResponse: (id: number, text: string) => send<ResponseRead>("PUT", `/surveys/${id}/responses/me`, { response_text: text }),

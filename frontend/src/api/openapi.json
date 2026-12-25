@@ -2389,7 +2389,7 @@
     },
     "/surveys/{survey_id}/responses": {
       "get": {
-        "description": "Government only. Responses are returned without the author's identity.\n\nWith `topic` and/or `sentiment`, only responses matching the latest AI report's\nlabels are returned (409 if the survey hasn't been analysed). The headers\n`X-Analysis-Report-Id` and `X-Analysis-Current` say which report was used and\nwhether responses changed since; responses added after it are never included.",
+        "description": "Government only. Responses are returned without the author's identity.\n\nWith `topic` and/or `sentiment`, only responses matching the latest AI report's\nlabels are returned (409 if the survey hasn't been analysed). The headers\n`X-Analysis-Report-Id` and `X-Analysis-Current` say which report was used and\nwhether responses changed since; responses added after it are never included.\nWith `ids`, only those responses (from this survey) are returned; it combines with the filters above.",
         "operationId": "list_responses_surveys__survey_id__responses_get",
         "parameters": [
           {
@@ -2458,6 +2458,28 @@
               ],
               "description": "only responses the latest AI report labeled with this sentiment",
               "title": "Sentiment"
+            }
+          },
+          {
+            "description": "only these responses, e.g. the ones an AI report cites for a theme or concern",
+            "in": "query",
+            "name": "ids",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "items": {
+                    "type": "integer"
+                  },
+                  "maxItems": 500,
+                  "type": "array"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "description": "only these responses, e.g. the ones an AI report cites for a theme or concern",
+              "title": "Ids"
             }
           }
         ],

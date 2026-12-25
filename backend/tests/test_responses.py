@@ -115,6 +115,28 @@ def test_list_for_missing_survey_is_404(client, gov_headers):
     assert client.get("/surveys/999999/responses", headers=gov_headers).status_code == 404
 
 
+def test_list_only_the_requested_responses(client, db, gov_headers, cit_headers):
+    survey_id = make_survey(client, gov_headers, "open")
+    first = submit(client, cit_headers, survey_id, "First").json()["id"]
+    second = submit(client, login(client, make_user(db, email="b@example.com").email), survey_id, "Second").json()["id"]
+    submit(client, login(client, make_user(db, email="c@example.com").email), survey_id, "Third")
+    other_survey = make_survey(client, gov_headers, "open")
+    elsewhere = submit(client, cit_headers, other_survey, "Elsewhere").json()["id"]
+
+    response = client.get(
+        f"/surveys/{survey_id}/responses", params={"ids": [second, first, elsewhere, 999999]}, headers=gov_headers
+    )
+    assert response.status_code == 200
+    # Only this survey's responses, in the usual order; unknown or other surveys' ids are ignored.
+    assert [r["response_text"] for r in response.json()] == ["First", "Second"]
+
+
+def test_requested_ids_are_capped(client, gov_headers):
+    survey_id = make_survey(client, gov_headers, "open")
+    response = client.get(f"/surveys/{survey_id}/responses", params={"ids": list(range(1, 502))}, headers=gov_headers)
+    assert response.status_code == 422
+
+
 # --- own response: read / edit / withdraw -------------------------------------
 
 

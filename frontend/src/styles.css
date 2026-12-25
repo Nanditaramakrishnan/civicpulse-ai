@@ -936,12 +936,12 @@ tbody th {
   list-style: none;
 }
 
-.items li {
+.items > li {
   padding: 12px 0;
   border-top: 1px solid var(--border);
 }
 
-.items li:first-child {
+.items > li:first-child {
   border-top: 0;
   padding-top: 0;
 }
@@ -1397,6 +1397,31 @@ td.over {
 }
 
 
-.report-part .items li:last-child {
+.report-part .items > li:last-child {
   padding-bottom: 0;
+}
+
+/* The responses an AI report cites for a theme or concern, opened in place. */
+.cited {
+  margin-top: 6px;
+}
+
+.cited-toggle {
+  font-size: 0.88rem;
+}
+
+.cited-list {
+  margin-top: 10px;
+}
+
+.card .cited-list .response-list p:not(.meta) {
+  color: var(--text);
+}
+
+.cited-list > .meta {
+  margin: 0 0 8px;
+}
+
+.cited-list .response-list {
+  margin: 0;
 }

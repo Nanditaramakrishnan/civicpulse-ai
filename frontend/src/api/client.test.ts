@@ -139,3 +139,13 @@ describe("api.myResponse", () => {
     expect(await api.myResponse(3)).toBeNull();
   });
 });
+
+describe("citedResponses", () => {
+  it("asks for exactly the cited responses, repeating ids in the query", async () => {
+    fetchMock.mockResolvedValueOnce(reply(200, []));
+    await api.citedResponses(3, [97, 12]);
+
+    const [url] = fetchMock.mock.calls[0];
+    expect(String(url)).toMatch(/\/surveys\/3\/responses\?ids=97&ids=12&limit=500$/);
+  });
+});
