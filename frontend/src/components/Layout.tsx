@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
+import { Link, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 
 import { useAuth } from "../auth";
 import { DEMO, REPO_URL } from "../config";
@@ -10,7 +10,9 @@ type Side = "citizen" | "official";
 export default function Layout() {
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
-  const side: Side | null = user?.role === "government" ? "official" : user ? "citizen" : null;
+  const onHome = useLocation().pathname === "/";
+  // The home page offers both sides equally, so it stays neutral.
+  const side: Side | null = onHome ? null : user?.role === "government" ? "official" : user ? "citizen" : null;
 
   return (
     <div className="shell" data-side={side ?? undefined}>

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 
 import { API_URL } from "../api/client";
 import { useAuth } from "../auth";
@@ -9,21 +9,12 @@ import { useSlowHint, WAKING_UP } from "../useSlowHint";
 
 const accuracy = productionHeldoutAccuracy();
 
-const STEPS = [
-  {
-    title: "Accurate counts",
-    body: "Response totals and participation trends come straight from the database, never from AI.",
-  },
-  {
-    title: "Every comment classified",
-    body: "AI tags each comment by sentiment and topic. Totals are calculated from those tags, so every number traces back to real responses.",
-  },
-  {
-    title: "Tested against human review",
-    body:
-      "The AI was checked against 60 comments labeled by hand, including a survey kept aside for a fair test." +
-      (accuracy === null ? "" : ` Accuracy on unseen data: ${Math.round(accuracy * 100)}%.`),
-  },
+const HOW_IT_WORKS = [
+  "Counts come straight from the database, never from AI.",
+  "AI tags each comment by sentiment and topic.",
+  accuracy === null
+    ? "The AI is checked against comments labeled by hand."
+    : `Checked against hand-labeled comments: ${Math.round(accuracy * 100)}% accurate on unseen data.`,
 ];
 
 export default function Home() {
@@ -54,29 +45,23 @@ export default function Home() {
   return (
     <div className="home">
       <section className="hero">
-        <p className="eyebrow">Public feedback · AI analysis · Evaluation</p>
         <h1>From citizen feedback to decisions officials can trust</h1>
-        <p className="lead">
-          Residents comment on a government proposal. CivicPulse summarizes what they said, highlights their main concerns, and
-          measures how accurate its AI really is.
-        </p>
+        <p className="lead">Residents comment on a proposal. AI summarizes it. Officials decide.</p>
       </section>
 
-      {DEMO ? (
+      {DEMO && (
         <section className="entry" aria-label="Try the demo">
           <div className="entry-cards">
             <article className="card entry-card citizen">
               <span className="side-label">Citizen portal</span>
-              <h2>Citizen: answer a government survey</h2>
-              <p>Get a temporary resident account (no email or password) and share your view on an open proposal.</p>
+              <p>Share your view on a proposal.</p>
               <button type="button" className="button primary" onClick={() => enter("citizen")} disabled={busy !== null}>
                 {busy === "citizen" ? "One moment…" : "Enter as a citizen"}
               </button>
             </article>
             <article className="card entry-card official">
               <span className="side-label">Official dashboard</span>
-              <h2>Official: review responses, run the AI report and decide</h2>
-              <p>See every response, generate the AI analysis and record the final decision.</p>
+              <p>Review responses, run the AI report, decide.</p>
               <button type="button" className="button primary" onClick={() => enter("official")} disabled={busy !== null}>
                 {busy === "official" ? "One moment…" : "Enter as an official"}
               </button>
@@ -89,26 +74,16 @@ export default function Home() {
               {error}
             </p>
           )}
-          <Link className="button" to="/evaluation">
-            See how the AI is tested
-          </Link>
         </section>
-      ) : (
-        <div className="actions">
-          <Link className="button" to="/evaluation">
-            See how the AI is tested
-          </Link>
-        </div>
       )}
 
-      <section className="steps" aria-label="How it works">
-        {STEPS.map((step, i) => (
-          <article key={step.title} className="card">
-            <span className="step-number">{i + 1}</span>
-            <h2>{step.title}</h2>
-            <p>{step.body}</p>
-          </article>
-        ))}
+      <section className="how" aria-labelledby="how-heading">
+        <h2 id="how-heading">How it works</h2>
+        <ul>
+          {HOW_IT_WORKS.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
       </section>
       <p className="notice home-advisory">AI recommendations are advisory. Officials make the final decision.</p>
 

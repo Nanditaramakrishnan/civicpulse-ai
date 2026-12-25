@@ -501,3 +501,6 @@ Switching to the citizen side while on an official page would otherwise show "Si
 
 **A citizen can edit their answer from the citizen page while the survey is open.**
 The edit uses the existing `PUT /surveys/{id}/responses/me`, which already applies the same rules as a new answer (open survey only, 500 characters, no links, blocked words) and is covered by the backend tests, so the website only adds the form. Rejected a separate "withdraw and answer again" path: it would change the response id and lose the "Your response" highlight.
+
+**The Home page is cut down to a headline and one line, the two entry cards (label, one line, button), a tip, and a quiet "How it works" row of three one-liners.**
+It had grown crowded: an eyebrow, a long intro, card titles and descriptions, three numbered boxes and an extra button. The 80% held-out accuracy stays, still read from the evaluation data. The "See how the AI is tested" button went because Evaluation is in the menu. The Home page shows no side band, since it offers both sides equally.

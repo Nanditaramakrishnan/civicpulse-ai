@@ -344,7 +344,11 @@ code {
 
 .hero {
   max-width: 720px;
-  padding: 24px 0 28px;
+  padding: 40px 0 40px;
+}
+
+.hero .lead {
+  margin: 0;
 }
 
 .eyebrow {
@@ -373,15 +377,8 @@ code {
   gap: 12px;
 }
 
-.steps {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
-  gap: 16px;
-  margin: 16px 0 0;
-}
-
 .entry {
-  margin: 0 0 32px;
+  margin: 0 0 64px;
 }
 
 .entry-cards {
@@ -408,19 +405,36 @@ code {
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 4px;
+  gap: 14px;
+  padding: 28px;
   border-top: 4px solid var(--accent);
   background: var(--accent-soft);
 }
 
-.entry-card h2 {
-  font-size: 1.2rem;
+.card.entry-card p {
+  flex: 1;
+  color: var(--text);
+  font-size: 1.05rem;
 }
 
-.entry-card p {
-  flex: 1;
-  margin-bottom: 16px;
-  color: var(--text);
+/* A quiet row of one-liners: no boxes, no numbers. */
+.how h2 {
+  margin: 0 0 12px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.how ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px 32px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--muted);
 }
 
 .entry > .hint {
@@ -428,7 +442,7 @@ code {
 }
 
 .notice.home-advisory {
-  margin: 16px 0 48px;
+  margin: 40px 0 64px;
 }
 
 .card {
@@ -447,18 +461,6 @@ code {
   margin: 0;
   color: var(--muted);
   font-size: 0.95rem;
-}
-
-.step-number {
-  display: inline-grid;
-  place-items: center;
-  width: 28px;
-  height: 28px;
-  border-radius: 50%;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 700;
-  font-size: 0.9rem;
 }
 
 .stack h2 {
@@ -1170,8 +1172,7 @@ td.over {
 /* Grid children default to min-width: auto, so a wide table would stretch the
    page; let them shrink so the table scrolls inside its own frame instead. */
 .grid-2 > *,
-.eval-cards > *,
-.steps > * {
+.eval-cards > * {
   min-width: 0;
 }
 
