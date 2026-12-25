@@ -1494,3 +1494,22 @@ td.over {
 .title-row .status {
   margin: 6px 0 8px;
 }
+
+/* The Evaluation page's plain-English summary, above the method. */
+.eval-summary {
+  margin: 4px 0 18px;
+  padding: 14px 16px;
+  border-left: 3px solid var(--accent);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  background: var(--accent-soft);
+  max-width: 760px;
+}
+
+.eval-summary p {
+  margin: 0;
+  font-size: 1.02rem;
+}
+
+.eval-summary p + p {
+  margin-top: 6px;
+}

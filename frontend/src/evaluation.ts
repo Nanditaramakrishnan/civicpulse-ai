@@ -66,3 +66,48 @@ export function heldoutAccuracyFor(
   return heldout?.complete ? heldout.sentiment_accuracy : null;
 }
 
+export interface EvaluationSummary {
+  /** The live prompt's held-out sentiment accuracy (0-1). */
+  accuracy: number;
+  /** Its held-out topic F1 (0-1). */
+  topicF1: number;
+  /** How many topic labels the model used for every one a person used, on the held-out survey. */
+  topicRatio: number;
+  /** Other evaluated prompts that did better than the live one on the held-out survey (rounded as shown). */
+  betterPrompts: string[];
+}
+
+/** The headline facts for the Evaluation page, read from the results; null if the live prompt's held-out run is incomplete. */
+export function evaluationSummary(data: typeof EVALUATION = EVALUATION): EvaluationSummary | null {
+  const heldout = (v: VersionResult) => (v.splits.heldout?.complete ? v.splits.heldout : null);
+  const live = data.versions.find((v) => v.prompt_version === data.production_prompt);
+  const h = live && heldout(live);
+  if (!h || h.sentiment_accuracy === null || h.topic_micro_f1 === null || !h.per_topic) return null;
+  const topics = Object.values(h.per_topic);
+  const human = topics.reduce((n, t) => n + t.support, 0);
+  const model = topics.reduce((n, t) => n + t.predicted, 0);
+  // Compare as the page shows them (whole percent, two-decimal F1), so "better" means visibly better.
+  const shown = (x: VersionResult) => {
+    const s = heldout(x);
+    return s && s.sentiment_accuracy !== null && s.topic_micro_f1 !== null
+      ? [Math.round(s.sentiment_accuracy * 100), Math.round(s.topic_micro_f1 * 100)]
+      : null;
+  };
+  const base = shown(live)!;
+  const betterPrompts = data.versions
+    .filter((v) => v !== live)
+    .filter((v) => {
+      const o = shown(v);
+      return o !== null && (o[0] > base[0] || o[1] > base[1]);
+    })
+    .map((v) => v.prompt_version);
+  return { accuracy: h.sentiment_accuracy, topicF1: h.topic_micro_f1, topicRatio: human ? model / human : 0, betterPrompts };
+}
+
+/** "4 times out of 5" when the share is a clean fifth, otherwise "about 7 times out of 10". */
+export function timesOutOf(share: number): string {
+  const fifths = share * 5;
+  if (Math.abs(fifths - Math.round(fifths)) < 0.05) return `${Math.round(fifths)} times out of 5`;
+  return `about ${Math.round(share * 10)} times out of 10`;
+}
+

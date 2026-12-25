@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from "react";
 
 import { REPO_URL } from "../config";
-import { EVALUATION, type SplitName, type SplitResult, type VersionResult } from "../evaluation";
+import { EVALUATION, evaluationSummary, timesOutOf, type SplitName, type SplitResult, type VersionResult } from "../evaluation";
 import { SENTIMENT_LABEL, SENTIMENTS, topicLabel } from "../labels";
 
 const SPLIT_TITLE: Record<SplitName, string> = {
@@ -182,10 +182,35 @@ function TopicScores({ result }: { result: SplitResult }) {
   );
 }
 
+/** Two or three plain sentences on what the results mean, every number read from the data. */
+function Summary() {
+  const facts = evaluationSummary();
+  if (!facts) return null;
+  const live = EVALUATION.production_prompt;
+  const others = EVALUATION.versions.map((v) => v.prompt_version).filter((v) => v !== live && v !== undefined);
+  const notBetter = others.filter((v) => !facts.betterPrompts.includes(v));
+  return (
+    <div className="eval-summary">
+      <p>
+        <strong>In short:</strong> on a survey it never saw while the prompt was being written, the AI agreed with a person's
+        sentiment label {timesOutOf(facts.accuracy)} ({Math.round(facts.accuracy * 100)}%).
+      </p>
+      <p>
+        Topics are less reliable (F1 {facts.topicF1.toFixed(2)}): it tends to add extra topics, using about{" "}
+        {facts.topicRatio.toFixed(1)} times as many as the person did.
+        {notBetter.length > 0 &&
+          ` Prompt ${notBetter.join(", ")} didn't do better on that new survey, so prompt ${live} stays live.`}
+      </p>
+    </div>
+  );
+}
+
 export default function Evaluation() {
   const complete = EVALUATION.versions.filter((v) => Object.values(v.splits).some((s) => s?.complete));
-  const [version, setVersion] = useState(complete[complete.length - 1]?.prompt_version ?? "");
-  const [split, setSplit] = useState<SplitName>("dev");
+  // Open on the live prompt and the fair test (the held-out survey), when those results are complete.
+  const live = complete.find((v) => v.prompt_version === EVALUATION.production_prompt);
+  const [version, setVersion] = useState(live?.prompt_version ?? complete[complete.length - 1]?.prompt_version ?? "");
+  const [split, setSplit] = useState<SplitName>(live?.splits.heldout?.complete ? "heldout" : "dev");
   const selected = complete.find((v) => v.prompt_version === version);
   const detail = selected && splitOf(selected, split);
   const model = EVALUATION.versions[0];
@@ -194,6 +219,7 @@ export default function Evaluation() {
     <article className="page evaluation">
       <header className="page-head">
         <h1>How the AI is evaluated</h1>
+        <Summary />
         <p className="lead small-lead">
           Every response in a hand-labeled test set gets a sentiment and up to three topics from a human. The model analyses the same
           surveys {EVALUATION.runs_per_survey} times per prompt version, and its labels are compared with the human ones.
