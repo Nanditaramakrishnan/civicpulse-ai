@@ -71,6 +71,12 @@ def valid_report_for(db, survey_id):
 # --- success ------------------------------------------------------------------
 
 
+def test_advisory_notice_reads_as_plain_language():
+    # Shown to visitors on every report, so no field names like "decision_signal".
+    assert "_" not in ADVISORY_NOTICE
+    assert "The AI's signal is advisory only." in ADVISORY_NOTICE
+
+
 def test_run_analysis_returns_and_stores_report(client, db, gov, gov_headers, survey):
     response = client.post(url(survey.id), headers=gov_headers)
     assert response.status_code == 201, response.text

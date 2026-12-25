@@ -7,7 +7,7 @@ from schemas.report import DecisionReport
 
 ADVISORY_NOTICE = (
     "AI-generated analysis to support, not replace, human decisions. "
-    "decision_signal is advisory only. Sentiment counts are computed from the "
+    "The AI's signal is advisory only. Sentiment counts are computed from the "
     "per-response labels."
 )
 

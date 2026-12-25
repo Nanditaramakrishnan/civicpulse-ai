@@ -453,7 +453,7 @@ export interface components {
         AILabelStatsRead: {
             /**
              * Advisory Notice
-             * @default AI-generated analysis to support, not replace, human decisions. decision_signal is advisory only. Sentiment counts are computed from the per-response labels.
+             * @default AI-generated analysis to support, not replace, human decisions. The AI's signal is advisory only. Sentiment counts are computed from the per-response labels.
              */
             advisory_notice: string;
             /** Confidence */
@@ -510,7 +510,7 @@ export interface components {
         AnalysisRead: {
             /**
              * Advisory Notice
-             * @default AI-generated analysis to support, not replace, human decisions. decision_signal is advisory only. Sentiment counts are computed from the per-response labels.
+             * @default AI-generated analysis to support, not replace, human decisions. The AI's signal is advisory only. Sentiment counts are computed from the per-response labels.
              */
             advisory_notice: string;
             /**
@@ -716,7 +716,7 @@ export interface components {
         OverviewRead: {
             /**
              * Advisory Notice
-             * @default AI-generated analysis to support, not replace, human decisions. decision_signal is advisory only. Sentiment counts are computed from the per-response labels.
+             * @default AI-generated analysis to support, not replace, human decisions. The AI's signal is advisory only. Sentiment counts are computed from the per-response labels.
              */
             advisory_notice: string;
             /** Responses Last 30 Days */

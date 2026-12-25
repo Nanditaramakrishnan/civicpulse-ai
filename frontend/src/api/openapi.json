@@ -5,7 +5,7 @@
         "description": "Counted in code from the latest report's per-response labels.",
         "properties": {
           "advisory_notice": {
-            "default": "AI-generated analysis to support, not replace, human decisions. decision_signal is advisory only. Sentiment counts are computed from the per-response labels.",
+            "default": "AI-generated analysis to support, not replace, human decisions. The AI's signal is advisory only. Sentiment counts are computed from the per-response labels.",
             "title": "Advisory Notice",
             "type": "string"
           },
@@ -113,7 +113,7 @@
         "description": "A successful analysis as shown to officials.",
         "properties": {
           "advisory_notice": {
-            "default": "AI-generated analysis to support, not replace, human decisions. decision_signal is advisory only. Sentiment counts are computed from the per-response labels.",
+            "default": "AI-generated analysis to support, not replace, human decisions. The AI's signal is advisory only. Sentiment counts are computed from the per-response labels.",
             "title": "Advisory Notice",
             "type": "string"
           },
@@ -634,7 +634,7 @@
       "OverviewRead": {
         "properties": {
           "advisory_notice": {
-            "default": "AI-generated analysis to support, not replace, human decisions. decision_signal is advisory only. Sentiment counts are computed from the per-response labels.",
+            "default": "AI-generated analysis to support, not replace, human decisions. The AI's signal is advisory only. Sentiment counts are computed from the per-response labels.",
             "title": "Advisory Notice",
             "type": "string"
           },
