@@ -1,5 +1,7 @@
 # CivicPulse
 
+<img src="docs/screenshots/official-view.png" alt="The official dashboard for a survey on limiting short-term rentals: participation over time, the Generate AI report button with 2 of 3 analyses left, and the AI report from Gemini, marked Current, with its summary and the decision signal Proceed with changes" width="820">
+
 Residents comment on a government proposal. An LLM labels every comment and drafts an **advisory** decision report for
 officials, and the project **measures how far that report can be trusted** against hand-written labels.
 
@@ -133,6 +135,8 @@ improvement. **Officials' analyses therefore stay on v1.**
 about 1–2 minutes. Full reports are in [backend/evaluation/results/](backend/evaluation/results/), and the scoring code is in
 [backend/evaluation/](backend/evaluation/).
 
+See the results interactively on the [Evaluation page](https://civicpulse-ai-black.vercel.app/evaluation).
+
 ## Known limitations
 
 - **Small, single-labeler test set.** On the held-out survey the AI matched human sentiment labels 80% of the time, and
@@ -235,3 +239,13 @@ frontend/src/
   pages/ components/               Home, citizen answer page, Overview, survey detail, Evaluation
 docs/                              DECISIONS.md, LABELING_GUIDE.md, screenshots/
 ```
+
+## About
+
+Built by **Nandita Ramakrishnan**, MS in Computer Science at Arizona State University.
+[LinkedIn](https://www.linkedin.com/in/nandita-r) · open to data analyst roles.
+
+Built with Claude Code as an AI coding assistant; every design decision and its reason is in
+[docs/DECISIONS.md](docs/DECISIONS.md).
+
+Released under the [MIT License](LICENSE).
